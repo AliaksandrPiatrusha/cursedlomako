@@ -1,31 +1,38 @@
-{% extends "base.html" %}
-
-{% block title %}Детали заказа {{ order.order_number }} - БЕЛАЗ Запчасти{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}Детали заказа {{ order.order_number
+}} - AVZAP{% endblock %} {% block content %}
 <div class="container">
-    <div class="row">
-        <div class="col-12">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Главная</a></li>
-                    <li class="breadcrumb-item"><a href="{{ url_for('admin') }}">Админ-панель</a></li>
-                    <li class="breadcrumb-item"><a href="{{ url_for('admin_all_orders') }}">Все заказы</a></li>
-                    <li class="breadcrumb-item active">Заказ {{ order.order_number }}</li>
-                </ol>
-            </nav>
-            
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1><i class="fas fa-file-invoice me-2"></i>Заказ №{{ order.order_number }}</h1>
-                <div>
-                    <a href="{{ url_for('admin_all_orders') }}" class="btn btn-outline-primary">
-                        <i class="fas fa-arrow-left me-2"></i>Назад
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
+  <div class="row">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a href="{{ url_for('index') }}">Главная</a>
+          </li>
+          <li class="breadcrumb-item">
+            <a href="{{ url_for('admin') }}">Админ-панель</a>
+          </li>
+          <li class="breadcrumb-item">
+            <a href="{{ url_for('admin_all_orders') }}">Все заказы</a>
+          </li>
+          <li class="breadcrumb-item active">Заказ {{ order.order_number }}</li>
+        </ol>
+      </nav>
 
-    <!-- Содержимое такое же как в модальном окне orderDetails из admin_all_orders.html -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+          <i class="fas fa-file-invoice me-2"></i>Заказ №{{ order.order_number
+          }}
+        </h1>
+        <div>
+          <a
+            href="{{ url_for('admin_all_orders') }}"
+            class="btn btn-outline-primary"
+          >
+            <i class="fas fa-arrow-left me-2"></i>Назад
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

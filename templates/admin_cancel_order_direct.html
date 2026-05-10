@@ -1,38 +1,19 @@
-@app.route('/admin/cancel_order_direct/<int:order_id>', methods=['POST'])
-@login_required
-def admin_cancel_order_direct(order_id):
-    if current_user.role != UserRole.ADMIN:
-        flash('Доступ запрещен. Требуются права администратора.', 'danger')
-        return redirect(url_for('my_orders'))
-    
-    try:
-        order = Order.query.get_or_404(order_id)
-        
-        # Проверяем, что заказ можно отменить
-        if order.status.value not in ['pending', 'processing']:
-            flash('Невозможно отменить заказ в текущем статусе', 'danger')
-            return redirect(url_for('my_orders'))
-        
-        order_number = order.order_number
-        username = order.user.username
-        
-        # Возвращаем товары на склад
-        for item in order.items:
-            item.product.stock += item.quantity
-        
-        # УДАЛЯЕМ заказ из базы данных полностью
-        # Сначала удаляем связанные записи
-        Notification.query.filter_by(order_id=order.id).delete()
-        OrderItem.query.filter_by(order_id=order.id).delete()
-        
-        # Затем удаляем сам заказ
-        db.session.delete(order)
-        db.session.commit()
-        
-        flash(f'Заказ #{order_number} пользователя {username} успешно отменен и удален! Товары возвращены на склад.', 'success')
-        
-    except Exception as e:
-        db.session.rollback()
-        flash(f'Ошибка при отмене заказа: {str(e)}', 'danger')
-    
-    return redirect(url_for('my_orders'))
+@app.route('/admin/cancel_order_direct/<int:order_id
+  >', methods=['POST']) @login_required def admin_cancel_order_direct(order_id):
+  if current_user.role != UserRole.ADMIN: flash('Доступ запрещен. Требуются
+  права администратора.', 'danger') return redirect(url_for('my_orders')) try:
+  order = Order.query.get_or_404(order_id) # Проверяем, что заказ можно отменить
+  if order.status.value not in ['pending', 'processing']: flash('Невозможно
+  отменить заказ в текущем статусе', 'danger') return
+  redirect(url_for('my_orders')) order_number = order.order_number username =
+  order.user.username # Возвращаем товары на склад for item in order.items:
+  item.product.stock += item.quantity # УДАЛЯЕМ заказ из базы данных полностью #
+  Сначала удаляем связанные записи
+  Notification.query.filter_by(order_id=order.id).delete()
+  OrderItem.query.filter_by(order_id=order.id).delete() # Затем удаляем сам
+  заказ db.session.delete(order) db.session.commit() flash(f'Заказ
+  #{order_number} пользователя {username} успешно отменен и удален! Товары
+  возвращены на склад.', 'success') except Exception as e: db.session.rollback()
+  flash(f'Ошибка при отмене заказа: {str(e)}', 'danger') return
+  redirect(url_for('my_orders'))</int:order_id
+>

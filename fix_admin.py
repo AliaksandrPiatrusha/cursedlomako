@@ -11,7 +11,7 @@ def emergency_fix():
         # Подключаемся к PostgreSQL без транзакций
         conn = psycopg2.connect(
             host="localhost",
-            database="belazpart",
+            database="avzap",
             user="postgres",
             password="Enatan2023"
         )
@@ -24,7 +24,7 @@ def emergency_fix():
         cursor.execute("""
             SELECT pg_terminate_backend(pid) 
             FROM pg_stat_activity 
-            WHERE datname = 'belazpart' 
+            WHERE datname = 'avzap' 
             AND pid <> pg_backend_pid()
             AND state IN ('idle in transaction', 'idle in transaction (aborted)')
         """)
@@ -75,15 +75,15 @@ def recreate_database():
         sys_cursor.execute("""
             SELECT pg_terminate_backend(pg_stat_activity.pid)
             FROM pg_stat_activity
-            WHERE pg_stat_activity.datname = 'belazpart'
+            WHERE pg_stat_activity.datname = 'avzap'
             AND pid <> pg_backend_pid();
         """)
         
-        sys_cursor.execute("DROP DATABASE IF EXISTS belazpart")
+        sys_cursor.execute("DROP DATABASE IF EXISTS avzap")
         print("✅ Старая база данных удалена")
         
         # Создаем новую базу
-        sys_cursor.execute("CREATE DATABASE belazpart")
+        sys_cursor.execute("CREATE DATABASE avzap")
         print("✅ Новая база данных создана")
         
         sys_cursor.close()

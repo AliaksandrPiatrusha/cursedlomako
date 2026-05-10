@@ -1,391 +1,489 @@
-{% extends "base.html" %}
-
-{% block title %}Оформление заказа - БЕЛАЗ Запчасти{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}Оформление заказа - AVZAP{% endblock
+%} {% block content %}
 <div class="container">
-    <div class="row">
-        <div class="col-12">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Главная</a></li>
-                    <li class="breadcrumb-item"><a href="{{ url_for('cart') }}">Корзина</a></li>
-                    <li class="breadcrumb-item active">Оформление заказа</li>
-                </ol>
-            </nav>
-            
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1><i class="fas fa-clipboard-check me-2"></i>Оформление заказа</h1>
-            </div>
+  <div class="row">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a href="{{ url_for('index') }}">Главная</a>
+          </li>
+          <li class="breadcrumb-item">
+            <a href="{{ url_for('cart') }}">Корзина</a>
+          </li>
+          <li class="breadcrumb-item active">Оформление заказа</li>
+        </ol>
+      </nav>
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-clipboard-check me-2"></i>Оформление заказа</h1>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-user me-2"></i>Данные для заказа
+          </h5>
         </div>
+        <div class="card-body">
+          <form
+            method="POST"
+            action="{{ url_for('place_order') }}"
+            id="orderForm"
+          >
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Имя:</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  name="first_name"
+                  value="{{ current_user.first_name }}"
+                  required
+                />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Фамилия:</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  name="last_name"
+                  value="{{ current_user.last_name }}"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label"
+                >Телефон:
+                <span class="text-muted small">(белорусский номер)</span></label
+              >
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="fas fa-phone"></i>
+                </span>
+                <input
+                  type="tel"
+                  class="form-control"
+                  name="phone"
+                  id="phone"
+                  value="{{ current_user.phone or '' }}"
+                  required
+                  placeholder="+375 (29) 123-45-67"
+                  pattern="^(\+375|375)(\s?\(?\d{2}\)?\s?)(\d{3}[\s-]?\d{2}[\s-]?\d{2}|\d{2}[\s-]?\d{3}[\s-]?\d{2}|\d{7})$"
+                />
+              </div>
+              <div class="form-text">
+                Введите белорусский номер телефона в формате: +375 (29)
+                123-45-67
+              </div>
+              <div class="invalid-feedback" id="phoneError">
+                Пожалуйста, введите корректный белорусский номер телефона
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Email:</label>
+              <input
+                type="email"
+                class="form-control"
+                value="{{ current_user.email }}"
+                readonly
+              />
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label">Способ получения:</label>
+              <div class="form-check mb-2">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  name="delivery_type"
+                  id="pickup"
+                  value="pickup"
+                  checked
+                />
+                <label class="form-check-label" for="pickup">
+                  <strong
+                    ><i class="fas fa-store me-1"></i>Самовывоз со
+                    склада</strong
+                  ><br />
+                  <small class="text-muted"
+                    >ул. Тракторная, 15, Минск. Бесплатно</small
+                  >
+                </label>
+              </div>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  name="delivery_type"
+                  id="delivery"
+                  value="delivery"
+                />
+                <label class="form-check-label" for="delivery">
+                  <strong
+                    ><i class="fas fa-truck me-1"></i>Доставка по адресу</strong
+                  ><br />
+                  <small class="text-muted"
+                    >Доставка по всей Беларуси. Срок: 3-7 дней. Бесплатно</small
+                  >
+                </label>
+              </div>
+            </div>
+
+            <div class="mb-4" id="address-fields" style="display: none">
+              <h6><i class="fas fa-map-marker-alt me-2"></i>Адрес доставки:</h6>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="city"
+                    placeholder="Город"
+                    required
+                  />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="street"
+                    placeholder="Улица"
+                    required
+                  />
+                </div>
+                <div class="col-md-4 mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="building"
+                    placeholder="Дом"
+                    required
+                  />
+                </div>
+                <div class="col-md-4 mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="apartment"
+                    placeholder="Квартира"
+                  />
+                </div>
+                <div class="col-md-4 mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="postal_code"
+                    placeholder="Индекс"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label">Комментарий к заказу:</label>
+              <textarea
+                class="form-control"
+                name="notes"
+                rows="3"
+                placeholder="Особые пожелания, время доставки и т.д."
+              ></textarea>
+            </div>
+
+            <div class="alert alert-success">
+              <h6><i class="fas fa-info-circle me-2"></i>Условия оплаты:</h6>
+              <p class="mb-0">
+                <strong>Оплата при получении товара.</strong><br />
+                Вы можете осмотреть товар перед оплатой. Наличный и безналичный
+                расчет.
+              </p>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button
+                type="submit"
+                class="btn btn-success btn-lg"
+                id="submitBtn"
+              >
+                <i class="fas fa-check-circle me-2"></i>Подтвердить заказ
+              </button>
+              <a href="{{ url_for('cart') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Вернуться в корзину
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
 
-    <div class="row">
-        <!-- Форма заказа -->
-        <div class="col-lg-8">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="fas fa-user me-2"></i>Данные для заказа</h5>
-                </div>
-                <div class="card-body">
-                    <form method="POST" action="{{ url_for('place_order') }}" id="orderForm">
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Имя:</label>
-                                <input type="text" class="form-control" name="first_name" 
-                                       value="{{ current_user.first_name }}" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Фамилия:</label>
-                                <input type="text" class="form-control" name="last_name" 
-                                       value="{{ current_user.last_name }}" required>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">Телефон: <span class="text-muted small">(белорусский номер)</span></label>
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="fas fa-phone"></i>
-                                </span>
-                                <input type="tel" class="form-control" name="phone" 
-                                       id="phone" 
-                                       value="{{ current_user.phone or '' }}" 
-                                       required
-                                       placeholder="+375 (29) 123-45-67"
-                                       pattern="^(\+375|375)(\s?\(?\d{2}\)?\s?)(\d{3}[\s-]?\d{2}[\s-]?\d{2}|\d{2}[\s-]?\d{3}[\s-]?\d{2}|\d{7})$">
-                            </div>
-                            <div class="form-text">
-                                Введите белорусский номер телефона в формате: +375 (29) 123-45-67
-                            </div>
-                            <div class="invalid-feedback" id="phoneError">
-                                Пожалуйста, введите корректный белорусский номер телефона
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">Email:</label>
-                            <input type="email" class="form-control" value="{{ current_user.email }}" readonly>
-                        </div>
-                        
-                        <div class="mb-4">
-                            <label class="form-label">Способ получения:</label>
-                            <div class="form-check mb-2">
-                                <input class="form-check-input" type="radio" name="delivery_type" 
-                                       id="pickup" value="pickup" checked>
-                                <label class="form-check-label" for="pickup">
-                                    <strong><i class="fas fa-store me-1"></i>Самовывоз со склада</strong><br>
-                                    <small class="text-muted">ул. Тракторная, 15, Минск. Бесплатно</small>
-                                </label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="delivery_type" 
-                                       id="delivery" value="delivery">
-                                <label class="form-check-label" for="delivery">
-                                    <strong><i class="fas fa-truck me-1"></i>Доставка по адресу</strong><br>
-                                    <small class="text-muted">Доставка по всей Беларуси. Срок: 3-7 дней. Бесплатно</small>
-                                </label>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-4" id="address-fields" style="display: none;">
-                            <h6><i class="fas fa-map-marker-alt me-2"></i>Адрес доставки:</h6>
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <input type="text" class="form-control" name="city" placeholder="Город" required>
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <input type="text" class="form-control" name="street" placeholder="Улица" required>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <input type="text" class="form-control" name="building" placeholder="Дом" required>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <input type="text" class="form-control" name="apartment" placeholder="Квартира">
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <input type="text" class="form-control" name="postal_code" placeholder="Индекс">
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-4">
-                            <label class="form-label">Комментарий к заказу:</label>
-                            <textarea class="form-control" name="notes" rows="3" 
-                                      placeholder="Особые пожелания, время доставки и т.д."></textarea>
-                        </div>
-                        
-                        <div class="alert alert-success">
-                            <h6><i class="fas fa-info-circle me-2"></i>Условия оплаты:</h6>
-                            <p class="mb-0">
-                                <strong>Оплата при получении товара.</strong><br>
-                                Вы можете осмотреть товар перед оплатой. Наличный и безналичный расчет.
-                            </p>
-                        </div>
-                        
-                        <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
-                                <i class="fas fa-check-circle me-2"></i>Подтвердить заказ
-                            </button>
-                            <a href="{{ url_for('cart') }}" class="btn btn-outline-secondary">
-                                <i class="fas fa-arrow-left me-2"></i>Вернуться в корзину
-                            </a>
-                        </div>
-                    </form>
-                </div>
-            </div>
+    <div class="col-lg-4">
+      <div class="card sticky-top" style="top: 20px">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Ваш заказ</h5>
         </div>
-        
-        <!-- Итог заказа -->
-        <div class="col-lg-4">
-            <div class="card sticky-top" style="top: 20px;">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Ваш заказ</h5>
-                </div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <h6>Товары ({{ cart_items|length }}):</h6>
-                        {% for item in cart_items %}
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="small">{{ item.product.name }} × {{ item.quantity }}</span>
-                            <span class="small">{{ format_price(item.product.price * item.quantity) }} руб.</span>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    
-                    <hr>
-                    
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between">
-                            <strong>Промежуточный итог:</strong>
-                            <strong>{{ format_price(total) }} руб.</strong>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <span>Доставка:</span>
-                            <span class="text-success">Бесплатно</span>
-                        </div>
-                    </div>
-                    
-                    <hr>
-                    
-                    <div class="d-flex justify-content-between mb-4">
-                        <h5>Итого к оплате:</h5>
-                        <h5 class="text-success">{{ format_price(total) }} руб.</h5>
-                    </div>
-                    
-                    <div class="alert alert-info">
-                        <i class="fas fa-clock me-2"></i>
-                        <small>После подтверждения заказа с вами свяжется менеджер для уточнения деталей.</small>
-                    </div>
-                </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <h6>Товары ({{ cart_items|length }}):</h6>
+            {% for item in cart_items %}
+            <div class="d-flex justify-content-between mb-2">
+              <span class="small"
+                >{{ item.product.name }} × {{ item.quantity }}</span
+              >
+              <span class="small"
+                >{{ format_price(item.product.price * item.quantity) }}
+                руб.</span
+              >
             </div>
+            {% endfor %}
+          </div>
+
+          <hr />
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between">
+              <strong>Промежуточный итог:</strong>
+              <strong>{{ format_price(total) }} руб.</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span>Доставка:</span>
+              <span class="text-success">Бесплатно</span>
+            </div>
+          </div>
+
+          <hr />
+
+          <div class="d-flex justify-content-between mb-4">
+            <h5>Итого к оплате:</h5>
+            <h5 class="text-success">{{ format_price(total) }} руб.</h5>
+          </div>
+
+          <div class="alert alert-info">
+            <i class="fas fa-clock me-2"></i>
+            <small
+              >После подтверждения заказа с вами свяжется менеджер для уточнения
+              деталей.</small
+            >
+          </div>
         </div>
+      </div>
     </div>
+  </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const deliveryPickup = document.getElementById('pickup');
-    const deliveryDelivery = document.getElementById('delivery');
-    const addressFields = document.getElementById('address-fields');
-    const phoneInput = document.getElementById('phone');
-    const phoneError = document.getElementById('phoneError');
-    const orderForm = document.getElementById('orderForm');
-    const submitBtn = document.getElementById('submitBtn');
-    
+  document.addEventListener("DOMContentLoaded", function () {
+    const deliveryPickup = document.getElementById("pickup");
+    const deliveryDelivery = document.getElementById("delivery");
+    const addressFields = document.getElementById("address-fields");
+    const phoneInput = document.getElementById("phone");
+    const phoneError = document.getElementById("phoneError");
+    const orderForm = document.getElementById("orderForm");
+    const submitBtn = document.getElementById("submitBtn");
+
     // Функция валидации белорусского номера телефона
     function validateBelarusianPhone(phone) {
-        // Удаляем все пробелы, дефисы, скобки
-        const cleaned = phone.replace(/[\s\-\(\)]/g, '');
-        
-        // Паттерны для белорусских номеров:
-        
-        const pattern = /^(?:\+375|375)(29|33|44|25)\d{7}$/;
-        
-        return pattern.test(cleaned);
+      // Удаляем все пробелы, дефисы, скобки
+      const cleaned = phone.replace(/[\s\-\(\)]/g, "");
+
+      // Паттерны для белорусских номеров:
+
+      const pattern = /^(?:\+375|375)(29|33|44|25)\d{7}$/;
+
+      return pattern.test(cleaned);
     }
-    
+
     // Функция форматирования номера телефона
     function formatPhoneNumber(phone) {
-        // Удаляем все нецифровые символы
-        const cleaned = phone.replace(/\D/g, '');
-        
-        // Если номер начинается с 375, добавляем +
-        if (cleaned.startsWith('375') && cleaned.length === 12) {
-            const operator = cleaned.substring(3, 5);
-            const part1 = cleaned.substring(5, 8);
-            const part2 = cleaned.substring(8, 10);
-            const part3 = cleaned.substring(10, 12);
-            return `+375 (${operator}) ${part1}-${part2}-${part3}`;
-        }
-        
-        return phone;
+      // Удаляем все нецифровые символы
+      const cleaned = phone.replace(/\D/g, "");
+
+      // Если номер начинается с 375, добавляем +
+      if (cleaned.startsWith("375") && cleaned.length === 12) {
+        const operator = cleaned.substring(3, 5);
+        const part1 = cleaned.substring(5, 8);
+        const part2 = cleaned.substring(8, 10);
+        const part3 = cleaned.substring(10, 12);
+        return `+375 (${operator}) ${part1}-${part2}-${part3}`;
+      }
+
+      return phone;
     }
-    
+
     // Валидация при вводе
-    phoneInput.addEventListener('input', function(e) {
-        let value = e.target.value;
-        
-        // Автоматическое добавление +375 если пользователь начинает ввод с 29, 33, 44, 25
-        if (/^(29|33|44|25)/.test(value.replace(/\D/g, '')) && !value.startsWith('+375') && !value.startsWith('375')) {
-            value = '+375 ' + value;
-            e.target.value = value;
+    phoneInput.addEventListener("input", function (e) {
+      let value = e.target.value;
+
+      // Автоматическое добавление +375 если пользователь начинает ввод с 29, 33, 44, 25
+      if (
+        /^(29|33|44|25)/.test(value.replace(/\D/g, "")) &&
+        !value.startsWith("+375") &&
+        !value.startsWith("375")
+      ) {
+        value = "+375 " + value;
+        e.target.value = value;
+      }
+
+      // Форматирование номера по мере ввода
+      const cleaned = value.replace(/\D/g, "");
+
+      if (cleaned.startsWith("375") || cleaned.startsWith("+375")) {
+        let formatted = "+375";
+
+        if (cleaned.length > 3) {
+          formatted += " (" + cleaned.substring(3, 5);
         }
-        
-        // Форматирование номера по мере ввода
-        const cleaned = value.replace(/\D/g, '');
-        
-        if (cleaned.startsWith('375') || cleaned.startsWith('+375')) {
-            let formatted = '+375';
-            
-            if (cleaned.length > 3) {
-                formatted += ' (' + cleaned.substring(3, 5);
-            }
-            if (cleaned.length > 5) {
-                formatted += ') ' + cleaned.substring(5, 8);
-            }
-            if (cleaned.length > 8) {
-                formatted += '-' + cleaned.substring(8, 10);
-            }
-            if (cleaned.length > 10) {
-                formatted += '-' + cleaned.substring(10, 12);
-            }
-            
-            e.target.value = formatted;
+        if (cleaned.length > 5) {
+          formatted += ") " + cleaned.substring(5, 8);
         }
-        
-        // Валидация
-        const isValid = validateBelarusianPhone(value);
-        
-        if (isValid || value === '') {
-            phoneInput.classList.remove('is-invalid');
-            phoneInput.classList.add('is-valid');
-            phoneError.style.display = 'none';
-        } else {
-            phoneInput.classList.remove('is-valid');
-            phoneError.style.display = 'block';
+        if (cleaned.length > 8) {
+          formatted += "-" + cleaned.substring(8, 10);
         }
+        if (cleaned.length > 10) {
+          formatted += "-" + cleaned.substring(10, 12);
+        }
+
+        e.target.value = formatted;
+      }
+
+      // Валидация
+      const isValid = validateBelarusianPhone(value);
+
+      if (isValid || value === "") {
+        phoneInput.classList.remove("is-invalid");
+        phoneInput.classList.add("is-valid");
+        phoneError.style.display = "none";
+      } else {
+        phoneInput.classList.remove("is-valid");
+        phoneError.style.display = "block";
+      }
     });
-    
+
     // Валидация при потере фокуса
-    phoneInput.addEventListener('blur', function(e) {
-        const value = e.target.value;
-        
-        if (value && !validateBelarusianPhone(value)) {
-            phoneInput.classList.add('is-invalid');
-            phoneError.style.display = 'block';
-            phoneError.textContent = 'Введите корректный белорусский номер. Пример: +375 (29) 123-45-67';
-        }
+    phoneInput.addEventListener("blur", function (e) {
+      const value = e.target.value;
+
+      if (value && !validateBelarusianPhone(value)) {
+        phoneInput.classList.add("is-invalid");
+        phoneError.style.display = "block";
+        phoneError.textContent =
+          "Введите корректный белорусский номер. Пример: +375 (29) 123-45-67";
+      }
     });
-    
+
     // Валидация при отправке формы
-    orderForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const phoneValue = phoneInput.value.trim();
-        let isValid = true;
-        
-        // Проверка телефона
-        if (!phoneValue || !validateBelarusianPhone(phoneValue)) {
-            phoneInput.classList.add('is-invalid');
-            phoneError.style.display = 'block';
-            phoneError.textContent = 'Пожалуйста, введите корректный белорусский номер телефона';
-            isValid = false;
-            
-            // Прокрутка к полю с ошибкой
-            phoneInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            phoneInput.focus();
-        } else {
-            phoneInput.classList.remove('is-invalid');
-            phoneInput.classList.add('is-valid');
-            phoneError.style.display = 'none';
-        }
-        
-        // Если все валидно, отправляем форму
-        if (isValid) {
-            // Показываем индикатор загрузки
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Оформление...';
-            submitBtn.disabled = true;
-            
-            // Отправляем форму
-            orderForm.submit();
-        }
+    orderForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const phoneValue = phoneInput.value.trim();
+      let isValid = true;
+
+      // Проверка телефона
+      if (!phoneValue || !validateBelarusianPhone(phoneValue)) {
+        phoneInput.classList.add("is-invalid");
+        phoneError.style.display = "block";
+        phoneError.textContent =
+          "Пожалуйста, введите корректный белорусский номер телефона";
+        isValid = false;
+
+        // Прокрутка к полю с ошибкой
+        phoneInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        phoneInput.focus();
+      } else {
+        phoneInput.classList.remove("is-invalid");
+        phoneInput.classList.add("is-valid");
+        phoneError.style.display = "none";
+      }
+
+      // Если все валидно, отправляем форму
+      if (isValid) {
+        // Показываем индикатор загрузки
+        submitBtn.innerHTML =
+          '<span class="spinner-border spinner-border-sm me-2"></span>Оформление...';
+        submitBtn.disabled = true;
+
+        // Отправляем форму
+        orderForm.submit();
+      }
     });
-    
+
     function toggleAddressFields() {
-        if (deliveryDelivery.checked) {
-            addressFields.style.display = 'block';
-            document.querySelectorAll('#address-fields input').forEach(input => {
-                if (input.name !== 'apartment' && input.name !== 'postal_code') {
-                    input.required = true;
-                }
-            });
-        } else {
-            addressFields.style.display = 'none';
-            document.querySelectorAll('#address-fields input').forEach(input => {
-                input.required = false;
-            });
-        }
+      if (deliveryDelivery.checked) {
+        addressFields.style.display = "block";
+        document.querySelectorAll("#address-fields input").forEach((input) => {
+          if (input.name !== "apartment" && input.name !== "postal_code") {
+            input.required = true;
+          }
+        });
+      } else {
+        addressFields.style.display = "none";
+        document.querySelectorAll("#address-fields input").forEach((input) => {
+          input.required = false;
+        });
+      }
     }
-    
-    deliveryPickup.addEventListener('change', toggleAddressFields);
-    deliveryDelivery.addEventListener('change', toggleAddressFields);
-    
+
+    deliveryPickup.addEventListener("change", toggleAddressFields);
+    deliveryDelivery.addEventListener("change", toggleAddressFields);
+
     toggleAddressFields();
-    
+
     // Примеры валидных номеров для справки
     const validExamples = [
-        '+375 (29) 123-45-67',
-        '+375 (33) 987-65-43',
-        '+375 (44) 555-44-33',
-        '+375 (25) 777-88-99',
-        '375291234567',
-        '375339876543'
+      "+375 (29) 123-45-67",
+      "+375 (33) 987-65-43",
+      "+375 (44) 555-44-33",
+      "+375 (25) 777-88-99",
+      "375291234567",
+      "375339876543",
     ];
-    
+
     // Добавляем подсказку при клике
-    phoneInput.addEventListener('focus', function() {
-        if (!this.value) {
-            this.placeholder = validExamples[0];
-        }
+    phoneInput.addEventListener("focus", function () {
+      if (!this.value) {
+        this.placeholder = validExamples[0];
+      }
     });
-    
-    phoneInput.addEventListener('blur', function() {
-        if (this.placeholder === validExamples[0]) {
-            this.placeholder = '+375 (29) 123-45-67';
-        }
+
+    phoneInput.addEventListener("blur", function () {
+      if (this.placeholder === validExamples[0]) {
+        this.placeholder = "+375 (29) 123-45-67";
+      }
     });
-});
+  });
 </script>
 
 <style>
-/* Стили для валидации */
-.is-valid {
+  /* Стили для валидации */
+  .is-valid {
     border-color: #198754 !important;
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
     background-repeat: no-repeat;
     background-position: right calc(0.375em + 0.1875rem) center;
     background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
-}
+  }
 
-.is-invalid {
+  .is-invalid {
     border-color: #dc3545 !important;
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
     background-repeat: no-repeat;
     background-position: right calc(0.375em + 0.1875rem) center;
     background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
-}
+  }
 
-#phoneError {
+  #phoneError {
     display: none;
-}
+  }
 
-/* Стили для кнопки отправки */
-#submitBtn:disabled {
+  /* Стили для кнопки отправки */
+  #submitBtn:disabled {
     opacity: 0.7;
     cursor: not-allowed;
-}
+  }
 </style>
 {% endblock %}

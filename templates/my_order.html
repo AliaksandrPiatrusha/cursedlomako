@@ -1,265 +1,332 @@
-{% extends "base.html" %}
-
-{% block title %}Мои заказы - БЕЛАЗ Запчасти{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}Мои заказы - AVZAP{% endblock %} {%
+block content %}
 <div class="container">
-    <div class="row">
-        <div class="col-12">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Главная</a></li>
-                    <li class="breadcrumb-item"><a href="{{ url_for('profile') }}">Профиль</a></li>
-                    <li class="breadcrumb-item active">Мои заказы</li>
-                </ol>
-            </nav>
-            
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1><i class="fas fa-clipboard-list me-2"></i>Мои заказы</h1>
-                <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
-                    <i class="fas fa-shopping-bag me-2"></i>Продолжить покупки
-                </a>
-            </div>
-        </div>
+  <div class="row">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a href="{{ url_for('index') }}">Главная</a>
+          </li>
+          <li class="breadcrumb-item">
+            <a href="{{ url_for('profile') }}">Профиль</a>
+          </li>
+          <li class="breadcrumb-item active">Мои заказы</li>
+        </ol>
+      </nav>
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-clipboard-list me-2"></i>Мои заказы</h1>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+          <i class="fas fa-shopping-bag me-2"></i>Продолжить покупки
+        </a>
+      </div>
     </div>
+  </div>
 
+  {% if orders and orders|length > 0 %}
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="fas fa-list me-2"></i>История заказов</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Номер заказа</th>
+                  <th>Дата</th>
+                  <th>Статус</th>
+                  <th>Сумма</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for order in orders %}
+                <tr>
+                  <td>
+                    <strong class="text-primary"
+                      >{{ order.order_number }}</strong
+                    >
+                    {% if order.notes %}
+                    <br /><small class="text-muted">{{ order.notes }}</small>
+                    {% endif %}
+                  </td>
 
-    {% if orders and orders|length > 0 %}
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>История заказов</h5>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover">
+                  <td>{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                  <td>
+                    {% if order.status.value == 'pending' %}
+                    <span class="badge bg-warning">
+                      <i class="fas fa-clock me-1"></i>Ожидает обработки
+                    </span>
+                    {% elif order.status.value == 'processing' %}
+                    <span class="badge bg-info">
+                      <i class="fas fa-cog me-1"></i>В обработке
+                    </span>
+                    {% elif order.status.value == 'shipped' %}
+                    <span class="badge bg-primary">
+                      <i class="fas fa-truck me-1"></i>Отправлен
+                    </span>
+                    {% elif order.status.value == 'delivered' %}
+                    <span class="badge bg-success">
+                      <i class="fas fa-check-circle me-1"></i>Доставлен
+                    </span>
+                    {% elif order.status.value == 'cancelled' %}
+                    <span class="badge bg-danger">
+                      <i class="fas fa-times-circle me-1"></i>Отменен
+                    </span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <strong class="text-success"
+                      >{{ format_price(order.total_amount) }} руб.</strong
+                    >
+                  </td>
+                  <td>
+                    <button
+                      class="btn btn-sm btn-outline-primary"
+                      data-bs-toggle="modal"
+                      data-bs-target="#orderDetails{{ order.id }}"
+                    >
+                      <i class="fas fa-eye me-1"></i>Подробнее
+                    </button>
+                  </td>
+                </tr>
+
+                <div
+                  class="modal fade"
+                  id="orderDetails{{ order.id }}"
+                  tabindex="-1"
+                >
+                  <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title">
+                          Заказ №{{ order.order_number }}
+                        </h5>
+                        <button
+                          type="button"
+                          class="btn-close"
+                          data-bs-dismiss="modal"
+                        ></button>
+                      </div>
+                      <div class="modal-body">
+                        <div class="row mb-3">
+                          <div class="col-md-6">
+                            <h6>Информация о заказе:</h6>
+                            <p class="mb-1">
+                              <strong>Дата:</strong> {{
+                              order.created_at.strftime('%d.%m.%Y %H:%M') }}
+                            </p>
+                            <p class="mb-1">
+                              <strong>Статус:</strong>
+                              {% if order.status.value == 'pending' %}
+                              <span class="badge bg-warning"
+                                >Ожидает обработки</span
+                              >
+                              {% elif order.status.value == 'processing' %}
+                              <span class="badge bg-info">В обработке</span>
+                              {% elif order.status.value == 'shipped' %}
+                              <span class="badge bg-primary">Отправлен</span>
+                              {% elif order.status.value == 'delivered' %}
+                              <span class="badge bg-success">Доставлен</span>
+                              {% elif order.status.value == 'cancelled' %}
+                              <span class="badge bg-danger">Отменен</span>
+                              {% endif %}
+                            </p>
+                            {% if order.tracking_number %}
+                            <p class="mb-0">
+                              <strong>Трек-номер:</strong> {{
+                              order.tracking_number }}
+                            </p>
+                            {% endif %}
+                          </div>
+                          <div class="col-md-6">
+                            <h6>Ваши данные:</h6>
+                            <p class="mb-1">
+                              <strong>Имя:</strong> {{ order.user.first_name }}
+                              {{ order.user.last_name }}
+                            </p>
+                            <p class="mb-1">
+                              <strong>Email:</strong> {{ order.user.email }}
+                            </p>
+                            {% if order.user.phone %}
+                            <p class="mb-0">
+                              <strong>Телефон:</strong> {{ order.user.phone }}
+                            </p>
+                            {% endif %}
+                          </div>
+                        </div>
+
+                        <div class="row mb-3">
+                          <div class="col-12">
+                            <h6>Способ получения:</h6>
+                            {% if order.shipping_address %}
+                            <p class="mb-0">
+                              <strong>Адрес доставки:</strong><br />
+                              {{ order.shipping_address.city }}, {{
+                              order.shipping_address.street }}, д. {{
+                              order.shipping_address.building }} {% if
+                              order.shipping_address.apartment %}, кв. {{
+                              order.shipping_address.apartment }}{% endif %}
+                            </p>
+                            {% else %}
+                            <p class="mb-0">
+                              <i class="fas fa-store me-1"></i
+                              ><strong>Самовывоз со склада</strong>
+                            </p>
+                            {% endif %}
+                          </div>
+                        </div>
+
+                        <hr />
+
+                        <h6>Состав заказа:</h6>
+                        <div class="table-responsive">
+                          <table class="table table-sm">
                             <thead>
-                                <tr>
-                                    <th>Номер заказа</th>
-                                    <th>Дата</th>
-                                    <th>Статус</th>
-                                    <th>Сумма</th>
-                                    <th>Действия</th>
-                                </tr>
+                              <tr>
+                                <th>Товар</th>
+                                <th>Артикул</th>
+                                <th>Цена</th>
+                                <th>Кол-во</th>
+                                <th>Сумма</th>
+                              </tr>
                             </thead>
                             <tbody>
-                                {% for order in orders %}
-                                <tr>
-                                    <td>
-                                        <strong class="text-primary">{{ order.order_number }}</strong>
-                                        {% if order.notes %}
-                                        <br><small class="text-muted">{{ order.notes }}</small>
-                                        {% endif %}
-                                    </td>
-                                    
-                                    <td>{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
-                                    <td>
-                                        {% if order.status.value == 'pending' %}
-                                        <span class="badge bg-warning">
-                                            <i class="fas fa-clock me-1"></i>Ожидает обработки
-                                        </span>
-                                        {% elif order.status.value == 'processing' %}
-                                        <span class="badge bg-info">
-                                            <i class="fas fa-cog me-1"></i>В обработке
-                                        </span>
-                                        {% elif order.status.value == 'shipped' %}
-                                        <span class="badge bg-primary">
-                                            <i class="fas fa-truck me-1"></i>Отправлен
-                                        </span>
-                                        {% elif order.status.value == 'delivered' %}
-                                        <span class="badge bg-success">
-                                            <i class="fas fa-check-circle me-1"></i>Доставлен
-                                        </span>
-                                        {% elif order.status.value == 'cancelled' %}
-                                        <span class="badge bg-danger">
-                                            <i class="fas fa-times-circle me-1"></i>Отменен
-                                        </span>
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        <strong class="text-success">{{ format_price(order.total_amount) }} руб.</strong>
-                                    </td>
-                                    <td>
-                                        <button class="btn btn-sm btn-outline-primary" 
-                                                data-bs-toggle="modal" 
-                                                data-bs-target="#orderDetails{{ order.id }}">
-                                            <i class="fas fa-eye me-1"></i>Подробнее
-                                        </button>
-                                    </td>
-                                </tr>
-                                
-                                <!-- Модальное окно с деталями заказа -->
-                                <div class="modal fade" id="orderDetails{{ order.id }}" tabindex="-1">
-                                    <div class="modal-dialog modal-lg">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title">
-                                                    Заказ №{{ order.order_number }}
-                                                </h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <div class="row mb-3">
-                                                    <div class="col-md-6">
-                                                        <h6>Информация о заказе:</h6>
-                                                        <p class="mb-1"><strong>Дата:</strong> {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
-                                                        <p class="mb-1"><strong>Статус:</strong> 
-                                                            {% if order.status.value == 'pending' %}
-                                                            <span class="badge bg-warning">Ожидает обработки</span>
-                                                            {% elif order.status.value == 'processing' %}
-                                                            <span class="badge bg-info">В обработке</span>
-                                                            {% elif order.status.value == 'shipped' %}
-                                                            <span class="badge bg-primary">Отправлен</span>
-                                                            {% elif order.status.value == 'delivered' %}
-                                                            <span class="badge bg-success">Доставлен</span>
-                                                            {% elif order.status.value == 'cancelled' %}
-                                                            <span class="badge bg-danger">Отменен</span>
-                                                            {% endif %}
-                                                        </p>
-                                                        {% if order.tracking_number %}
-                                                        <p class="mb-0"><strong>Трек-номер:</strong> {{ order.tracking_number }}</p>
-                                                        {% endif %}
-                                                    </div>
-                                                    <div class="col-md-6">
-                                                        <h6>Ваши данные:</h6>
-                                                        <p class="mb-1"><strong>Имя:</strong> {{ order.user.first_name }} {{ order.user.last_name }}</p>
-                                                        <p class="mb-1"><strong>Email:</strong> {{ order.user.email }}</p>
-                                                        {% if order.user.phone %}
-                                                        <p class="mb-0"><strong>Телефон:</strong> {{ order.user.phone }}</p>
-                                                        {% endif %}
-                                                    </div>
-                                                </div>
-                                                
-                                                <div class="row mb-3">
-                                                    <div class="col-12">
-                                                        <h6>Способ получения:</h6>
-                                                        {% if order.shipping_address %}
-                                                        <p class="mb-0">
-                                                            <strong>Адрес доставки:</strong><br>
-                                                            {{ order.shipping_address.city }}, 
-                                                            {{ order.shipping_address.street }}, 
-                                                            д. {{ order.shipping_address.building }}
-                                                            {% if order.shipping_address.apartment %}, кв. {{ order.shipping_address.apartment }}{% endif %}
-                                                        </p>
-                                                        {% else %}
-                                                        <p class="mb-0"><i class="fas fa-store me-1"></i><strong>Самовывоз со склада</strong></p>
-                                                        {% endif %}
-                                                    </div>
-                                                </div>
-                                                
-                                                <hr>
-                                                
-                                                <h6>Состав заказа:</h6>
-                                                <div class="table-responsive">
-                                                    <table class="table table-sm">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>Товар</th>
-                                                                <th>Артикул</th>
-                                                                <th>Цена</th>
-                                                                <th>Кол-во</th>
-                                                                <th>Сумма</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            {% for item in order.items %}
-                                                            <tr>
-                                                                <td>{{ item.product.name }}</td>
-                                                                <td>{{ item.product.part_number }}</td>
-                                                                <td>{{ format_price(item.unit_price) }} руб.</td>
-                                                                <td>{{ item.quantity }} шт.</td>
-                                                                <td>{{ format_price(item.total_price) }} руб.</td>
-                                                            </tr>
-                                                            {% endfor %}
-                                                        </tbody>
-                                                        <tfoot>
-                                                            <tr>
-                                                                <td colspan="4" class="text-end"><strong>Итого:</strong></td>
-                                                                <td><strong class="text-success">{{ format_price(order.total_amount) }} руб.</strong></td>
-                                                            </tr>
-                                                        </tfoot>
-                                                    </table>
-                                                </div>
-                                                
-                                                <!-- Информация о почте для отмены -->
-                                                {% if order.status.value in ['pending', 'processing'] %}
-                                                <div class="alert alert-warning mt-3">
-                                                    <div class="d-flex align-items-start">
-                                                        <i class="fas fa-info-circle fa-2x me-3 mt-1"></i>
-                                                        <div>
-                                                            <h6 class="mb-1">Для отмены заказа</h6>
-                                                            <p class="mb-1">Если вы хотите отменить заказ, напишите на почту:</p>
-                                                            <p class="mb-2"><strong>admin_belaz@gmail.com</strong></p>
-                                                            <p class="mb-0 small text-muted">
-                                                                Укажите в письме: номер заказа <strong>#{{ order.order_number }}</strong>, 
-                                                                ваше имя и контактные данные.
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                {% endif %}
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                {% endfor %}
+                              {% for item in order.items %}
+                              <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.product.part_number }}</td>
+                                <td>
+                                  {{ format_price(item.unit_price) }} руб.
+                                </td>
+                                <td>{{ item.quantity }} шт.</td>
+                                <td>
+                                  {{ format_price(item.total_price) }} руб.
+                                </td>
+                              </tr>
+                              {% endfor %}
                             </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    {% else %}
-    <!-- Нет заказов -->
-    <div class="row justify-content-center">
-        <div class="col-md-8 text-center">
-            <div class="card">
-                <div class="card-body py-5">
-                    <div class="mb-4">
-                        <i class="fas fa-clipboard-list fa-4x text-muted mb-3"></i>
-                        <h3 class="text-muted">У вас пока нет заказов</h3>
-                        <p class="text-muted">Сделайте ваш первый заказ и он появится здесь</p>
-                    </div>
-                    
-                    <!-- Информация о порядке работы -->
-                    <div class="row text-start mb-4">
-                        <div class="col-md-6 mb-3">
-                            <div class="card border-info">
-                                <div class="card-body">
-                                    <h6><i class="fas fa-shopping-cart text-info me-2"></i>Как сделать заказ?</h6>
-                                    <ul class="small mb-0">
-                                        <li>Выберите товары в каталоге</li>
-                                        <li>Добавьте их в корзину</li>
-                                        <li>Перейдите в корзину и оформите заказ</li>
-                                    </ul>
-                                </div>
-                            </div>
+                            <tfoot>
+                              <tr>
+                                <td colspan="4" class="text-end">
+                                  <strong>Итого:</strong>
+                                </td>
+                                <td>
+                                  <strong class="text-success"
+                                    >{{ format_price(order.total_amount) }}
+                                    руб.</strong
+                                  >
+                                </td>
+                              </tr>
+                            </tfoot>
+                          </table>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <div class="card border-success">
-                                <div class="card-body">
-                                    <h6><i class="fas fa-headset text-success me-2"></i>Нужна помощь?</h6>
-                                    <p class="small mb-0">По всем вопросам пишите на почту: <strong>admin_belaz@gmail.com</strong></p>
-                                </div>
+
+                        {% if order.status.value in ['pending', 'processing'] %}
+                        <div class="alert alert-warning mt-3">
+                          <div class="d-flex align-items-start">
+                            <i class="fas fa-info-circle fa-2x me-3 mt-1"></i>
+                            <div>
+                              <h6 class="mb-1">Для отмены заказа</h6>
+                              <p class="mb-1">
+                                Если вы хотите отменить заказ, напишите на
+                                почту:
+                              </p>
+                              <p class="mb-2">
+                                <strong>admin_avzap@gmail.com</strong>
+                              </p>
+                              <p class="mb-0 small text-muted">
+                                Укажите в письме: номер заказа
+                                <strong>#{{ order.order_number }}</strong>, ваше
+                                имя и контактные данные.
+                              </p>
                             </div>
+                          </div>
                         </div>
+                        {% endif %}
+                      </div>
+                      <div class="modal-footer">
+                        <button
+                          type="button"
+                          class="btn btn-secondary"
+                          data-bs-dismiss="modal"
+                        >
+                          Закрыть
+                        </button>
+                      </div>
                     </div>
-                    
-                    <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg me-2">
-                        <i class="fas fa-shopping-bag me-2"></i>Перейти в каталог
-                    </a>
-                    <a href="{{ url_for('cart') }}" class="btn btn-outline-primary btn-lg">
-                        <i class="fas fa-shopping-cart me-2"></i>Перейти в корзину
-                    </a>
+                  </div>
                 </div>
-            </div>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
         </div>
+      </div>
     </div>
-    {% endif %}
+  </div>
+  {% else %}
+  <div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+      <div class="card">
+        <div class="card-body py-5">
+          <div class="mb-4">
+            <i class="fas fa-clipboard-list fa-4x text-muted mb-3"></i>
+            <h3 class="text-muted">У вас пока нет заказов</h3>
+            <p class="text-muted">
+              Сделайте ваш первый заказ и он появится здесь
+            </p>
+          </div>
+
+          <div class="row text-start mb-4">
+            <div class="col-md-6 mb-3">
+              <div class="card border-info">
+                <div class="card-body">
+                  <h6>
+                    <i class="fas fa-shopping-cart text-info me-2"></i>Как
+                    сделать заказ?
+                  </h6>
+                  <ul class="small mb-0">
+                    <li>Выберите товары в каталоге</li>
+                    <li>Добавьте их в корзину</li>
+                    <li>Перейдите в корзину и оформите заказ</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="card border-success">
+                <div class="card-body">
+                  <h6>
+                    <i class="fas fa-headset text-success me-2"></i>Нужна
+                    помощь?
+                  </h6>
+                  <p class="small mb-0">
+                    По всем вопросам пишите на почту:
+                    <strong>admin_avzap@gmail.com</strong>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg me-2">
+            <i class="fas fa-shopping-bag me-2"></i>Перейти в каталог
+          </a>
+          <a
+            href="{{ url_for('cart') }}"
+            class="btn btn-outline-primary btn-lg"
+          >
+            <i class="fas fa-shopping-cart me-2"></i>Перейти в корзину
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

@@ -37,6 +37,7 @@ class User(UserMixin, db.Model):
     cart_items = db.relationship('CartItem', backref='user', lazy=True, cascade='all, delete-orphan')
     orders = db.relationship('Order', backref='user', lazy=True)
     addresses = db.relationship('Address', backref='user', lazy=True, cascade='all, delete-orphan')
+    notifications = db.relationship('Notification', backref='user', lazy=True, cascade='all, delete-orphan')
     
     __table_args__ = (
         db.CheckConstraint('length(username) >= 3', name='username_min_length'),
@@ -162,6 +163,7 @@ class Order(db.Model):
     shipping_address = db.relationship('Address', foreign_keys=[shipping_address_id])
     billing_address = db.relationship('Address', foreign_keys=[billing_address_id])
     items = db.relationship('OrderItem', backref='order', lazy=True, cascade='all, delete-orphan')
+    notifications = db.relationship('Notification', backref='order', lazy=True, cascade='all, delete-orphan')
     
     __table_args__ = (
         db.CheckConstraint('total_amount >= 0', name='total_amount_positive'),
@@ -183,4 +185,19 @@ class OrderItem(db.Model):
         db.CheckConstraint('unit_price >= 0', name='unit_price_positive'),
         db.CheckConstraint('total_price >= 0', name='total_price_positive'),
         db.UniqueConstraint('order_id', 'product_id', name='unique_order_product'),
+    )
+
+class Notification(db.Model):
+    __tablename__ = 'notifications'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    order_id = db.Column(db.Integer, db.ForeignKey('orders.id'), nullable=False)
+    notification_type = db.Column(db.String(50), nullable=False)  # cancel_request, status_change, order_cancelled
+    message = db.Column(db.Text, nullable=False)
+    is_read = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    __table_args__ = (
+        db.CheckConstraint('length(message) >= 1', name='message_min_length'),
     )

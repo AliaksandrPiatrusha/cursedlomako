@@ -1,149 +1,172 @@
-{% extends "base.html" %}
-
-{% block title %}Профиль - БЕЛАЗ Запчасти{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}Профиль - AVZAP{% endblock %} {%
+block content %}
 <div class="row">
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="fas fa-user-circle me-2"></i>Мой профиль</h5>
-            </div>
-            <div class="card-body text-center">
-                <div class="mb-3">
-                    <i class="fas fa-user fa-4x text-secondary"></i>
-                </div>
-                <h4>{{ current_user.username }}</h4>
-                <p class="text-muted">{{ current_user.email }}</p>
-                
-                <!-- Бейдж админа ТОЛЬКО для администраторов -->
-                {% if current_user.role.value == 'admin' %}
-                <span class="badge bg-warning fs-6">
-                    <i class="fas fa-crown me-1"></i>Администратор
-                </span>
-                {% else %}
-                <span class="badge bg-secondary fs-6">
-                    <i class="fas fa-user me-1"></i>Пользователь
-                </span>
-                {% endif %}
-                
-                <div class="mt-3">
-                    <small class="text-muted">
-                        Зарегистрирован: {{ current_user.created_at.strftime('%d.%m.%Y') }}
-                    </small>
-                </div>
-            </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-user-circle me-2"></i>Мой профиль</h5>
+      </div>
+      <div class="card-body text-center">
+        <div class="mb-3">
+          <i class="fas fa-user fa-4x text-secondary"></i>
         </div>
-        
-        <!-- Корзину показываем только НЕ админам -->
-        {% if not is_admin() %}
-        <div class="card mt-3">
-            <div class="card-header bg-info text-white">
-                <h6 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Моя корзина</h6>
-            </div>
-            <div class="card-body text-center">
-                <h3 class="text-primary">{{ get_cart_count() }}</h3>
-                <p class="text-muted">товаров в корзине</p>
-                <a href="{{ url_for('cart') }}" class="btn btn-outline-primary btn-sm w-100 mb-2">
-                    Перейти в корзину
+        <h4>{{ current_user.username }}</h4>
+        <p class="text-muted">{{ current_user.email }}</p>
+
+        {% if current_user.role.value == 'admin' %}
+        <span class="badge bg-warning fs-6">
+          <i class="fas fa-crown me-1"></i>Администратор
+        </span>
+        {% else %}
+        <span class="badge bg-secondary fs-6">
+          <i class="fas fa-user me-1"></i>Пользователь
+        </span>
+        {% endif %}
+
+        <div class="mt-3">
+          <small class="text-muted">
+            Зарегистрирован: {{ current_user.created_at.strftime('%d.%m.%Y') }}
+          </small>
+        </div>
+      </div>
+    </div>
+
+    {% if not is_admin() %}
+    <div class="card mt-3">
+      <div class="card-header bg-info text-white">
+        <h6 class="mb-0">
+          <i class="fas fa-shopping-cart me-2"></i>Моя корзина
+        </h6>
+      </div>
+      <div class="card-body text-center">
+        <h3 class="text-primary">{{ get_cart_count() }}</h3>
+        <p class="text-muted">товаров в корзине</p>
+        <a
+          href="{{ url_for('cart') }}"
+          class="btn btn-outline-primary btn-sm w-100 mb-2"
+        >
+          Перейти в корзину
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card mt-3">
+      <div class="card-header bg-success text-white">
+        <h6 class="mb-0">
+          <i class="fas fa-clipboard-list me-2"></i>Мои заказы
+        </h6>
+      </div>
+      <div class="card-body text-center">
+        <h3 class="text-success">{{ current_user.orders|length }}</h3>
+        <p class="text-muted">всего заказов</p>
+        {% if is_admin() %}
+        <a
+          href="{{ url_for('admin_all_orders') }}"
+          class="btn btn-outline-success btn-sm w-100"
+        >
+          Посмотреть все заказы
+        </a>
+        {% else %}
+        <a
+          href="{{ url_for('my_orders') }}"
+          class="btn btn-outline-success btn-sm w-100"
+        >
+          Посмотреть заказы
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="fas fa-history me-2"></i>Мои возможности</h5>
+      </div>
+      <div class="card-body">
+        {% if current_user.role.value == 'admin' %}
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <div class="card border-warning">
+              <div class="card-body text-center">
+                <i class="fas fa-cog fa-2x text-warning mb-2"></i>
+                <h6>Управление товарами</h6>
+                <p class="small text-muted">
+                  Добавление, редактирование и удаление товаров
+                </p>
+                <a href="{{ url_for('admin') }}" class="btn btn-warning btn-sm">
+                  Перейти в админку
                 </a>
+              </div>
             </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="card border-info">
+              <div class="card-body text-center">
+                <i class="fas fa-clipboard-list fa-2x text-info mb-2"></i>
+                <h6>Управление заказами</h6>
+                <p class="small text-muted">
+                  Просмотр и управление всеми заказами
+                </p>
+                <a
+                  href="{{ url_for('admin_all_orders') }}"
+                  class="btn btn-info btn-sm"
+                >
+                  К заказам
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
         {% endif %}
-        
-        <div class="card mt-3">
-            <div class="card-header bg-success text-white">
-                <h6 class="mb-0"><i class="fas fa-clipboard-list me-2"></i>Мои заказы</h6>
+
+        <div class="row">
+          {% if not is_admin() %}
+          <div class="col-md-6 mb-3">
+            <div class="card border-primary">
+              <div class="card-body text-center">
+                <i class="fas fa-shopping-cart fa-2x text-primary mb-2"></i>
+                <h6>Покупка товаров</h6>
+                <p class="small text-muted">
+                  Добавление товаров в корзину и оформление заказов
+                </p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm">
+                  В каталог
+                </a>
+              </div>
             </div>
-            <div class="card-body text-center">
-                <h3 class="text-success">{{ current_user.orders|length }}</h3>
-                <p class="text-muted">всего заказов</p>
+          </div>
+          {% endif %}
+          <div class="col-md-6 mb-3">
+            <div class="card border-success">
+              <div class="card-body text-center">
+                <i class="fas fa-clipboard-check fa-2x text-success mb-2"></i>
+                <h6>Мои заказы</h6>
+                <p class="small text-muted">
+                  Просмотр истории заказов и их статусов
+                </p>
                 {% if is_admin() %}
-                <a href="{{ url_for('admin_all_orders') }}" class="btn btn-outline-success btn-sm w-100">
-                    Посмотреть все заказы
+                <a
+                  href="{{ url_for('admin_all_orders') }}"
+                  class="btn btn-success btn-sm"
+                >
+                  К заказам
                 </a>
                 {% else %}
-                <a href="{{ url_for('my_orders') }}" class="btn btn-outline-success btn-sm w-100">
-                    Посмотреть заказы
+                <a
+                  href="{{ url_for('my_orders') }}"
+                  class="btn btn-success btn-sm"
+                >
+                  К заказам
                 </a>
                 {% endif %}
+              </div>
             </div>
+          </div>
         </div>
+      </div>
     </div>
-    
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header bg-success text-white">
-                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Мои возможности</h5>
-            </div>
-            <div class="card-body">
-                <!-- Раздел админ-возможностей ТОЛЬКО для администраторов -->
-                {% if current_user.role.value == 'admin' %}
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <div class="card border-warning">
-                            <div class="card-body text-center">
-                                <i class="fas fa-cog fa-2x text-warning mb-2"></i>
-                                <h6>Управление товарами</h6>
-                                <p class="small text-muted">Добавление, редактирование и удаление товаров</p>
-                                <a href="{{ url_for('admin') }}" class="btn btn-warning btn-sm">
-                                    Перейти в админку
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <div class="card border-info">
-                            <div class="card-body text-center">
-                                <i class="fas fa-clipboard-list fa-2x text-info mb-2"></i>
-                                <h6>Управление заказами</h6>
-                                <p class="small text-muted">Просмотр и управление всеми заказами</p>
-                                <a href="{{ url_for('admin_all_orders') }}" class="btn btn-info btn-sm">
-                                    К заказам
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
-                
-                <!-- Общие возможности для всех пользователей -->
-                <div class="row">
-                    {% if not is_admin() %}
-                    <div class="col-md-6 mb-3">
-                        <div class="card border-primary">
-                            <div class="card-body text-center">
-                                <i class="fas fa-shopping-cart fa-2x text-primary mb-2"></i>
-                                <h6>Покупка товаров</h6>
-                                <p class="small text-muted">Добавление товаров в корзину и оформление заказов</p>
-                                <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm">
-                                    В каталог
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    <div class="col-md-6 mb-3">
-                        <div class="card border-success">
-                            <div class="card-body text-center">
-                                <i class="fas fa-clipboard-check fa-2x text-success mb-2"></i>
-                                <h6>Мои заказы</h6>
-                                <p class="small text-muted">Просмотр истории заказов и их статусов</p>
-                                {% if is_admin() %}
-                                <a href="{{ url_for('admin_all_orders') }}" class="btn btn-success btn-sm">
-                                    К заказам
-                                </a>
-                                {% else %}
-                                <a href="{{ url_for('my_orders') }}" class="btn btn-success btn-sm">
-                                    К заказам
-                                </a>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+  </div>
 </div>
 {% endblock %}

@@ -12,8 +12,9 @@ from sqlalchemy import text, exc
 import uuid
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'belaz-parts-secret-key-2024'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://postgres:Enatan2023@localhost/belazpart'
+# Ребрендинг ключа и базы данных
+app.config['SECRET_KEY'] = 'avzap-parts-secret-key-2024'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://postgres:Enatan2023@localhost/avzap'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
     'pool_recycle': 300,
@@ -258,10 +259,10 @@ def save_uploaded_file(file):
     return f"uploads/products/{unique_filename}"
 
 def generate_order_number():
-    """Генерация уникального номера заказа"""
+    """Генерация уникального номера заказа AVZAP"""
     timestamp = datetime.now().strftime("%Y%m%d")
     random_str = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
-    return f"BEL{timestamp}{random_str}"
+    return f"AVZ{timestamp}{random_str}"
 
 def safe_db_operation(func):
     """Декоратор для безопасных операций с БД"""
@@ -289,7 +290,7 @@ def create_tables_safe():
         return False
 
 def create_initial_data_safe():
-    """Безопасное создание начальных данных"""
+    """Безопасное создание начальных данных для AVZAP"""
     try:
         print("🔄 Создание начальных данных...")
         
@@ -302,7 +303,7 @@ def create_initial_data_safe():
         # Создаем пользователей
         admin_user = User(
             username='admin',
-            email='admin@belaz.by',
+            email='admin@avzap.ru',
             password=generate_password_hash('admin123'),
             first_name='Администратор',
             last_name='Системы',
@@ -312,7 +313,7 @@ def create_initial_data_safe():
         
         test_user = User(
             username='user',
-            email='user@belaz.by',
+            email='user@avzap.ru',
             password=generate_password_hash('user123'),
             first_name='Тестовый',
             last_name='Пользователь',
@@ -322,7 +323,7 @@ def create_initial_data_safe():
         
         manager_user = User(
             username='manager',
-            email='manager@belaz.by',
+            email='manager@avzap.ru',
             password=generate_password_hash('manager123'),
             first_name='Менеджер',
             last_name='Отдела',
@@ -335,9 +336,9 @@ def create_initial_data_safe():
         
         # Создаем производителей
         manufacturers = [
-            Manufacturer(name='БЕЛАЗ', description='Белорусский автомобильный завод', country='Беларусь'),
-            Manufacturer(name='Caterpillar', description='Мировой лидер в производстве тяжелой техники', country='США'),
-            Manufacturer(name='Komatsu', description='Японский производитель строительной техники', country='Япония'),
+            Manufacturer(name='Bosch', description='Немецкий производитель автокомпонентов', country='Германия'),
+            Manufacturer(name='Denso', description='Японская компания по производству комплектующих', country='Япония'),
+            Manufacturer(name='Brembo', description='Мировой лидер в производстве тормозных систем', country='Италия'),
         ]
         db.session.add_all(manufacturers)
         db.session.commit()
@@ -345,9 +346,9 @@ def create_initial_data_safe():
         
         # Создаем категории
         categories = [
-            Category(name='Двигатель', description='Запчасти для двигателя БЕЛАЗ'),
-            Category(name='Трансмиссия', description='Трансмиссионные запчасти'),
-            Category(name='Ходовая часть', description='Запчасти ходовой части'),
+            Category(name='Двигатель', description='Запчасти для двигателя'),
+            Category(name='Тормозная система', description='Элементы тормозной системы'),
+            Category(name='Фильтры', description='Масляные, воздушные и салонные фильтры'),
         ]
         db.session.add_all(categories)
         db.session.commit()
@@ -355,31 +356,31 @@ def create_initial_data_safe():
         
         # Создаем товары
         engine_category = Category.query.filter_by(name='Двигатель').first()
-        belaz_manufacturer = Manufacturer.query.filter_by(name='БЕЛАЗ').first()
+        bosch_manufacturer = Manufacturer.query.filter_by(name='Bosch').first()
         
         products = [
             Product(
-                name='Фильтр масляный ДВС БЕЛАЗ-7555',
-                description='Масляный фильтр для двигателя БЕЛАЗ-7555.',
-                price=12500.00,
-                cost_price=8500.00,
+                name='Фильтр масляный Bosch',
+                description='Универсальный масляный фильтр для современных ДВС.',
+                price=1250.00,
+                cost_price=850.00,
                 stock=45,
                 category_id=engine_category.id,
-                manufacturer_id=belaz_manufacturer.id,
-                part_number='BEL-FM-7555',
-                weight=2.5,
+                manufacturer_id=bosch_manufacturer.id,
+                part_number='AVZ-FM-001',
+                weight=0.5,
                 image_url='uploads/products/default_filter.jpg'
             ),
             Product(
-                name='Свеча накаливания 24V',
-                description='Свеча накаливания для дизельного двигателя.',
-                price=8500.00,
-                cost_price=5500.00,
-                stock=35,
+                name='Свеча зажигания Bosch Platinum',
+                description='Свеча зажигания с платиновым электродом для стабильной работы.',
+                price=850.00,
+                cost_price=550.00,
+                stock=120,
                 category_id=engine_category.id,
-                manufacturer_id=belaz_manufacturer.id,
-                part_number='BEL-SN-240',
-                weight=0.3,
+                manufacturer_id=bosch_manufacturer.id,
+                part_number='AVZ-SP-002',
+                weight=0.1,
             ),
         ]
         db.session.add_all(products)
@@ -721,25 +722,23 @@ def place_order():
         delivery_type = request.form.get('delivery_type', 'pickup')
         notes = request.form.get('notes', '')
         
-        # Валидация белорусского номера телефона на сервере
+        # Валидация номера телефона на сервере
         import re
         
-        def validate_belarusian_phone(phone_number):
-            """Валидация белорусского номера телефона"""
+        def validate_phone(phone_number):
+            """Валидация белорусского/российского номера телефона"""
             # Удаляем все пробелы, дефисы, скобки
             cleaned = re.sub(r'[\s\-\(\)]', '', phone_number)
-            
-            # Паттерн для белорусских номеров
-            pattern = r'^(?:\+375|375)(29|33|44|25)\d{7}$'
-            
+            # Паттерн для белорусских и российских номеров
+            pattern = r'^(?:\+375|375|80|\+7|7|8)(29|33|44|25|9\d{2})\d{7}$'
             return bool(re.match(pattern, cleaned))
         
         if not phone:
             flash('Пожалуйста, введите номер телефона', 'danger')
             return redirect(url_for('checkout'))
         
-        if not validate_belarusian_phone(phone):
-            flash('Пожалуйста, введите корректный белорусский номер телефона. Пример: +375 (29) 123-45-67', 'danger')
+        if not validate_phone(phone):
+            flash('Пожалуйста, введите корректный номер телефона.', 'danger')
             return redirect(url_for('checkout'))
         
         # Обновляем данные пользователя
@@ -1616,7 +1615,7 @@ def before_request():
 
 if __name__ == '__main__':
     with app.app_context():
-        print("🚀 Запуск приложения БЕЛАЗ Запчасти")
+        print("🚀 Запуск приложения AVZAP - Магазин автозапчастей")
         print("=" * 50)
         
         create_tables_safe()

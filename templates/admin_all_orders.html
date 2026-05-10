@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Все заказы - БЕЛАЗ Запчасти{% endblock %}
+{% block title %}Все заказы - AVZAP{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -138,7 +138,6 @@
                                     </td>
                                 </tr>
 
-                                <!-- Модальное окно с деталями заказа -->
                                 <div class="modal fade" id="orderDetails{{ order.id }}" tabindex="-1">
                                     <div class="modal-dialog modal-lg">
                                         <div class="modal-content">
@@ -233,7 +232,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Модальное окно для изменения статуса -->
                                 <div class="modal fade" id="updateStatus{{ order.id }}" tabindex="-1">
                                     <div class="modal-dialog">
                                         <div class="modal-content">
@@ -260,7 +258,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Модальное окно для отмены заказа админом -->
                                 <div class="modal fade" id="adminCancelOrder{{ order.id }}" tabindex="-1">
                                     <div class="modal-dialog">
                                         <div class="modal-content">

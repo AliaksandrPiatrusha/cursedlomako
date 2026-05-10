@@ -1,245 +1,305 @@
-{% extends "base.html" %}
-
-{% block title %}Уведомления - БЕЛАЗ Запчасти{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}Уведомления - AVZAP{% endblock %} {%
+block content %}
 <div class="container">
-    <div class="row">
-        <div class="col-12">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Главная</a></li>
-                    <li class="breadcrumb-item"><a href="{{ url_for('admin') }}">Админ-панель</a></li>
-                    <li class="breadcrumb-item"><a href="{{ url_for('admin_all_orders') }}">Все заказы</a></li>
-                    <li class="breadcrumb-item active">Уведомления</li>
-                </ol>
-            </nav>
-            
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1><i class="fas fa-bell me-2"></i>Уведомления</h1>
-                <div>
-                    <button class="btn btn-success me-2" onclick="markAllAsRead()">
-                        <i class="fas fa-check-double me-2"></i>Прочитать все
-                    </button>
-                    <a href="{{ url_for('admin_all_orders') }}" class="btn btn-primary">
-                        <i class="fas fa-arrow-left me-2"></i>К заказам
-                    </a>
-                </div>
-            </div>
+  <div class="row">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a href="{{ url_for('index') }}">Главная</a>
+          </li>
+          <li class="breadcrumb-item">
+            <a href="{{ url_for('admin') }}">Админ-панель</a>
+          </li>
+          <li class="breadcrumb-item">
+            <a href="{{ url_for('admin_all_orders') }}">Все заказы</a>
+          </li>
+          <li class="breadcrumb-item active">Уведомления</li>
+        </ol>
+      </nav>
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-bell me-2"></i>Уведомления</h1>
+        <div>
+          <button class="btn btn-success me-2" onclick="markAllAsRead()">
+            <i class="fas fa-check-double me-2"></i>Прочитать все
+          </button>
+          <a href="{{ url_for('admin_all_orders') }}" class="btn btn-primary">
+            <i class="fas fa-arrow-left me-2"></i>К заказам
+          </a>
         </div>
+      </div>
     </div>
+  </div>
 
-    {% if notifications %}
-    <div class="row">
-        <div class="col-12">
-            {% for notification in notifications %}
-            <div class="card mb-3 border-{% if notification.notification_type == 'cancel_request' %}warning{% else %}info{% endif %}">
-                <div class="card-header bg-{% if notification.notification_type == 'cancel_request' %}warning{% else %}info{% endif %} text-dark">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <i class="fas fa-{% if notification.notification_type == 'cancel_request' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
-                            {% if notification.notification_type == 'cancel_request' %}
-                            <strong>Запрос на отмену заказа</strong>
-                            {% elif notification.notification_type == 'status_change' %}
-                            <strong>Изменение статуса заказа</strong>
-                            {% elif notification.notification_type == 'order_cancelled' %}
-                            <strong>Заказ отменен</strong>
-                            {% else %}
-                            <strong>Уведомление</strong>
-                            {% endif %}
-                            <small class="ms-2">{{ notification.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
-                        </div>
-                        {% if not notification.is_read %}
-                        <span class="badge bg-danger">Новое</span>
-                        {% endif %}
-                    </div>
-                </div>
-                <div class="card-body">
-                    <p>{{ notification.message }}</p>
-                    
-                    <!-- Информация о заказе -->
-                    <div class="alert alert-light mb-3">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <strong>Заказ:</strong> №{{ notification.order.order_number }}<br>
-                                <strong>Пользователь:</strong> {{ notification.order.user.username }}<br>
-                                <strong>Email:</strong> {{ notification.order.user.email }}
-                            </div>
-                            <div class="col-md-6">
-                                <strong>Дата заказа:</strong> {{ notification.order.created_at.strftime('%d.%m.%Y %H:%M') }}<br>
-                                <strong>Статус:</strong> 
-                                {% if notification.order.status.value == 'pending' %}
-                                <span class="badge bg-warning">Ожидает</span>
-                                {% elif notification.order.status.value == 'processing' %}
-                                <span class="badge bg-info">В обработке</span>
-                                {% elif notification.order.status.value == 'shipped' %}
-                                <span class="badge bg-primary">Отправлен</span>
-                                {% elif notification.order.status.value == 'delivered' %}
-                                <span class="badge bg-success">Доставлен</span>
-                                {% elif notification.order.status.value == 'cancelled' %}
-                                <span class="badge bg-danger">Отменен</span>
-                                {% endif %}<br>
-                                <strong>Сумма:</strong> {{ format_price(notification.order.total_amount) }} руб.
-                            </div>
-                        </div>
-                    </div>
-                    
-                    {% if notification.notification_type == 'cancel_request' %}
-                    <div class="mt-3">
-                        <div class="d-flex flex-wrap gap-2">
-                            <a href="{{ url_for('admin_user_orders', user_id=notification.order.user.id) }}" 
-                               class="btn btn-outline-info btn-sm">
-                                <i class="fas fa-user me-1"></i>Все заказы пользователя
-                            </a>
-                            <a href="{{ url_for('my_orders') }}" 
-                               class="btn btn-outline-primary btn-sm">
-                                <i class="fas fa-eye me-1"></i>Посмотреть заказ
-                            </a>
-                            <button type="button" class="btn btn-outline-danger btn-sm" 
-                                    data-bs-toggle="modal" 
-                                    data-bs-target="#cancelOrder{{ notification.order.id }}">
-                                <i class="fas fa-times me-1"></i>Отменить заказ
-                            </button>
-                            <button type="button" class="btn btn-outline-success btn-sm" 
-                                    onclick="markAsRead({{ notification.id }})">
-                                <i class="fas fa-check me-1"></i>Отклонить запрос
-                            </button>
-                        </div>
-                    </div>
-                    {% else %}
-                    <div class="mt-3">
-                        <button type="button" class="btn btn-outline-success btn-sm" 
-                                onclick="markAsRead({{ notification.id }})">
-                            <i class="fas fa-check me-1"></i>Прочитано
-                        </button>
-                    </div>
-                    {% endif %}
-                </div>
+  {% if notifications %}
+  <div class="row">
+    <div class="col-12">
+      {% for notification in notifications %}
+      <div
+        class="card mb-3 border-{% if notification.notification_type == 'cancel_request' %}warning{% else %}info{% endif %}"
+      >
+        <div
+          class="card-header bg-{% if notification.notification_type == 'cancel_request' %}warning{% else %}info{% endif %} text-dark"
+        >
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <i
+                class="fas fa-{% if notification.notification_type == 'cancel_request' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"
+              ></i>
+              {% if notification.notification_type == 'cancel_request' %}
+              <strong>Запрос на отмену заказа</strong>
+              {% elif notification.notification_type == 'status_change' %}
+              <strong>Изменение статуса заказа</strong>
+              {% elif notification.notification_type == 'order_cancelled' %}
+              <strong>Заказ отменен</strong>
+              {% else %}
+              <strong>Уведомление</strong>
+              {% endif %}
+              <small class="ms-2"
+                >{{ notification.created_at.strftime('%d.%m.%Y %H:%M') }}</small
+              >
             </div>
-
-            <!-- Модальное окно для отмены заказа -->
-            {% if notification.notification_type == 'cancel_request' %}
-            <div class="modal fade" id="cancelOrder{{ notification.order.id }}" tabindex="-1">
-                <div class="modal-dialog modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Отмена заказа №{{ notification.order.order_number }}</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="alert alert-warning">
-                                <i class="fas fa-exclamation-triangle me-2"></i>
-                                <strong>Внимание!</strong> Вы собираетесь отменить заказ по запросу пользователя.
-                            </div>
-                            
-                            <div class="row mb-3">
-                                <div class="col-md-6">
-                                    <h6>Информация о пользователе:</h6>
-                                    <p><strong>Имя:</strong> {{ notification.order.user.first_name }} {{ notification.order.user.last_name }}</p>
-                                    <p><strong>Email:</strong> {{ notification.order.user.email }}</p>
-                                    {% if notification.order.user.phone %}
-                                    <p><strong>Телефон:</strong> {{ notification.order.user.phone }}</p>
-                                    {% endif %}
-                                </div>
-                                <div class="col-md-6">
-                                    <h6>Информация о заказе:</h6>
-                                    <p><strong>Сумма:</strong> {{ format_price(notification.order.total_amount) }} руб.</p>
-                                    <p><strong>Дата:</strong> {{ notification.order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
-                                    <p><strong>Статус:</strong> 
-                                        {% if notification.order.status.value == 'pending' %}
-                                        <span class="badge bg-warning">Ожидает</span>
-                                        {% elif notification.order.status.value == 'processing' %}
-                                        <span class="badge bg-info">В обработке</span>
-                                        {% endif %}
-                                    </p>
-                                </div>
-                            </div>
-                            
-                            <div class="alert alert-danger">
-                                <i class="fas fa-exclamation-circle me-2"></i>
-                                <strong>Важно!</strong> После отмены заказа все товары будут автоматически возвращены на склад.
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                            <form method="POST" action="{{ url_for('admin_cancel_order', order_id=notification.order.id) }}">
-                                <button type="submit" class="btn btn-danger">
-                                    <i class="fas fa-times me-1"></i>Подтвердить отмену заказа
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {% if not notification.is_read %}
+            <span class="badge bg-danger">Новое</span>
             {% endif %}
-            {% endfor %}
+          </div>
         </div>
-    </div>
-    {% else %}
-    <div class="row justify-content-center">
-        <div class="col-md-6 text-center">
-            <div class="card">
-                <div class="card-body py-5">
-                    <div class="mb-4">
-                        <i class="fas fa-bell-slash fa-4x text-muted mb-3"></i>
-                        <h3 class="text-muted">Нет уведомлений</h3>
-                        <p class="text-muted">Все уведомления обработаны</p>
-                    </div>
-                    <a href="{{ url_for('admin_all_orders') }}" class="btn btn-primary">
-                        <i class="fas fa-arrow-left me-2"></i>Вернуться к заказам
-                    </a>
-                </div>
+        <div class="card-body">
+          <p>{{ notification.message }}</p>
+
+          <div class="alert alert-light mb-3">
+            <div class="row">
+              <div class="col-md-6">
+                <strong>Заказ:</strong> №{{ notification.order.order_number
+                }}<br />
+                <strong>Пользователь:</strong> {{
+                notification.order.user.username }}<br />
+                <strong>Email:</strong> {{ notification.order.user.email }}
+              </div>
+              <div class="col-md-6">
+                <strong>Дата заказа:</strong> {{
+                notification.order.created_at.strftime('%d.%m.%Y %H:%M') }}<br />
+                <strong>Статус:</strong>
+                {% if notification.order.status.value == 'pending' %}
+                <span class="badge bg-warning">Ожидает</span>
+                {% elif notification.order.status.value == 'processing' %}
+                <span class="badge bg-info">В обработке</span>
+                {% elif notification.order.status.value == 'shipped' %}
+                <span class="badge bg-primary">Отправлен</span>
+                {% elif notification.order.status.value == 'delivered' %}
+                <span class="badge bg-success">Доставлен</span>
+                {% elif notification.order.status.value == 'cancelled' %}
+                <span class="badge bg-danger">Отменен</span>
+                {% endif %}<br />
+                <strong>Сумма:</strong> {{
+                format_price(notification.order.total_amount) }} руб.
+              </div>
             </div>
+          </div>
+
+          {% if notification.notification_type == 'cancel_request' %}
+          <div class="mt-3">
+            <div class="d-flex flex-wrap gap-2">
+              <a
+                href="{{ url_for('admin_user_orders', user_id=notification.order.user.id) }}"
+                class="btn btn-outline-info btn-sm"
+              >
+                <i class="fas fa-user me-1"></i>Все заказы пользователя
+              </a>
+              <a
+                href="{{ url_for('my_orders') }}"
+                class="btn btn-outline-primary btn-sm"
+              >
+                <i class="fas fa-eye me-1"></i>Посмотреть заказ
+              </a>
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm"
+                data-bs-toggle="modal"
+                data-bs-target="#cancelOrder{{ notification.order.id }}"
+              >
+                <i class="fas fa-times me-1"></i>Отменить заказ
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-success btn-sm"
+                onclick="markAsRead({{ notification.id }})"
+              >
+                <i class="fas fa-check me-1"></i>Отклонить запрос
+              </button>
+            </div>
+          </div>
+          {% else %}
+          <div class="mt-3">
+            <button
+              type="button"
+              class="btn btn-outline-success btn-sm"
+              onclick="markAsRead({{ notification.id }})"
+            >
+              <i class="fas fa-check me-1"></i>Прочитано
+            </button>
+          </div>
+          {% endif %}
         </div>
+      </div>
+
+      {% if notification.notification_type == 'cancel_request' %}
+      <div
+        class="modal fade"
+        id="cancelOrder{{ notification.order.id }}"
+        tabindex="-1"
+      >
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">
+                Отмена заказа №{{ notification.order.order_number }}
+              </h5>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+              ></button>
+            </div>
+            <div class="modal-body">
+              <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Внимание!</strong> Вы собираетесь отменить заказ по
+                запросу пользователя.
+              </div>
+
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <h6>Информация о пользователе:</h6>
+                  <p>
+                    <strong>Имя:</strong> {{ notification.order.user.first_name
+                    }} {{ notification.order.user.last_name }}
+                  </p>
+                  <p>
+                    <strong>Email:</strong> {{ notification.order.user.email }}
+                  </p>
+                  {% if notification.order.user.phone %}
+                  <p>
+                    <strong>Телефон:</strong> {{ notification.order.user.phone
+                    }}
+                  </p>
+                  {% endif %}
+                </div>
+                <div class="col-md-6">
+                  <h6>Информация о заказе:</h6>
+                  <p>
+                    <strong>Сумма:</strong> {{
+                    format_price(notification.order.total_amount) }} руб.
+                  </p>
+                  <p>
+                    <strong>Дата:</strong> {{
+                    notification.order.created_at.strftime('%d.%m.%Y %H:%M') }}
+                  </p>
+                  <p>
+                    <strong>Статус:</strong>
+                    {% if notification.order.status.value == 'pending' %}
+                    <span class="badge bg-warning">Ожидает</span>
+                    {% elif notification.order.status.value == 'processing' %}
+                    <span class="badge bg-info">В обработке</span>
+                    {% endif %}
+                  </p>
+                </div>
+              </div>
+
+              <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <strong>Важно!</strong> После отмены заказа все товары будут
+                автоматически возвращены на склад.
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal"
+              >
+                Отмена
+              </button>
+              <form
+                method="POST"
+                action="{{ url_for('admin_cancel_order', order_id=notification.order.id) }}"
+              >
+                <button type="submit" class="btn btn-danger">
+                  <i class="fas fa-times me-1"></i>Подтвердить отмену заказа
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %} {% endfor %}
     </div>
-    {% endif %}
+  </div>
+  {% else %}
+  <div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+      <div class="card">
+        <div class="card-body py-5">
+          <div class="mb-4">
+            <i class="fas fa-bell-slash fa-4x text-muted mb-3"></i>
+            <h3 class="text-muted">Нет уведомлений</h3>
+            <p class="text-muted">Все уведомления обработаны</p>
+          </div>
+          <a href="{{ url_for('admin_all_orders') }}" class="btn btn-primary">
+            <i class="fas fa-arrow-left me-2"></i>Вернуться к заказам
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
 </div>
 
 {% block scripts %}
 <script>
-function markAsRead(notificationId) {
-    fetch('/admin/mark_notification_read/' + notificationId, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        }
+  function markAsRead(notificationId) {
+    fetch("/admin/mark_notification_read/" + notificationId, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
     })
-    .then(response => response.json())
-    .then(data => {
+      .then((response) => response.json())
+      .then((data) => {
         if (data.success) {
-            location.reload();
+          location.reload();
         } else {
-            alert('Ошибка: ' + data.error);
+          alert("Ошибка: " + data.error);
         }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('Произошла ошибка');
-    });
-}
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        alert("Произошла ошибка");
+      });
+  }
 
-function markAllAsRead() {
-    if (confirm('Пометить все уведомления как прочитанные?')) {
-        fetch('/admin/mark_all_notifications_read', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            }
+  function markAllAsRead() {
+    if (confirm("Пометить все уведомления как прочитанные?")) {
+      fetch("/admin/mark_all_notifications_read", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            location.reload();
+          } else {
+            alert("Ошибка: " + data.error);
+          }
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            } else {
-                alert('Ошибка: ' + data.error);
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Произошла ошибка');
+        .catch((error) => {
+          console.error("Error:", error);
+          alert("Произошла ошибка");
         });
     }
-}
+  }
 </script>
-{% endblock %}
-{% endblock %}
+{% endblock %} {% endblock %}

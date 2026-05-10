@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Админ-панель - БЕЛАЗ Запчасти{% endblock %}
+{% block title %}Админ-панель - AVZAP{% endblock %}
 
 {% block content %}
 <div class="container-fluid">
@@ -17,101 +17,75 @@
         </div>
     </div>
 
-    <!-- Статистика -->
-    <div class="row mb-4">
-        <div class="col-md-2">
-            <div class="card bg-primary text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4>{{ stats.total_products }}</h4>
-                            <p class="mb-0">Товаров</p>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-box fa-2x"></i>
-                        </div>
+    <div class="row mb-4 align-items-stretch">
+        <div class="col-md-2 mb-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ stats.total_products }}</h4>
+                        <i class="fas fa-box fa-2x" style="opacity: 0.6; max-width: 100%;"></i>
                     </div>
+                    <p class="mb-0 mt-2">Товаров</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-2">
-            <div class="card bg-success text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4>{{ stats.total_categories }}</h4>
-                            <p class="mb-0">Категорий</p>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-tags fa-2x"></i>
-                        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ stats.total_categories }}</h4>
+                        <i class="fas fa-tags fa-2x" style="opacity: 0.6; max-width: 100%;"></i>
                     </div>
+                    <p class="mb-0 mt-2">Категорий</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-2">
-            <div class="card bg-info text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4>{{ stats.total_users }}</h4>
-                            <p class="mb-0">Пользователей</p>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-users fa-2x"></i>
-                        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ stats.total_users }}</h4>
+                        <i class="fas fa-users fa-2x" style="opacity: 0.6; max-width: 100%;"></i>
                     </div>
+                    <p class="mb-0 mt-2">Пользователей</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-2">
-            <div class="card bg-warning text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4>{{ stats.low_stock_products }}</h4>
-                            <p class="mb-0">Мало на складе</p>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-exclamation-triangle fa-2x"></i>
-                        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ stats.low_stock_products }}</h4>
+                        <i class="fas fa-exclamation-triangle fa-2x" style="opacity: 0.6; max-width: 100%;"></i>
                     </div>
+                    <p class="mb-0 mt-2">Мало на складе</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-2">
-            <div class="card bg-secondary text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4>{{ stats.total_manufacturers }}</h4>
-                            <p class="mb-0">Производителей</p>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-industry fa-2x"></i>
-                        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-secondary text-white h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ stats.total_manufacturers }}</h4>
+                        <i class="fas fa-industry fa-2x" style="opacity: 0.6; max-width: 100%;"></i>
                     </div>
+                    <p class="mb-0 mt-2">Производителей</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-2">
-            <div class="card bg-dark text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4>{{ stats.total_orders }}</h4>
-                            <p class="mb-0">Заказов</p>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-shopping-bag fa-2x"></i>
-                        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-dark text-white h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ stats.total_orders }}</h4>
+                        <i class="fas fa-shopping-bag fa-2x" style="opacity: 0.6; max-width: 100%;"></i>
                     </div>
+                    <p class="mb-0 mt-2">Заказов</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Быстрые ссылки -->
     <div class="row mb-4">
         <div class="col-12">
             <div class="card">
@@ -133,9 +107,7 @@
     </div>
 
     <div class="row">
-        <!-- Левая колонка - формы добавления -->
         <div class="col-md-4">
-            <!-- Добавление товара -->
             <div class="card">
                 <div class="card-header bg-primary text-white">
                     <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Добавить товар</h5>
@@ -190,7 +162,6 @@
                             <input type="text" class="form-control" name="part_number" required>
                         </div>
                         
-                        <!-- Загрузка изображения -->
                         <div class="card mb-3">
                             <div class="card-header bg-info text-white">
                                 <h6 class="mb-0"><i class="fas fa-image me-2"></i>Изображение товара</h6>
@@ -223,7 +194,6 @@
                 </div>
             </div>
 
-            <!-- Добавление категории -->
             <div class="card mt-4">
                 <div class="card-header bg-success text-white">
                     <h5 class="mb-0"><i class="fas fa-tag me-2"></i>Добавить категорию</h5>
@@ -254,7 +224,6 @@
                 </div>
             </div>
 
-            <!-- Добавление производителя -->
             <div class="card mt-4">
                 <div class="card-header bg-info text-white">
                     <h5 class="mb-0"><i class="fas fa-industry me-2"></i>Добавить производителя</h5>
@@ -281,9 +250,7 @@
             </div>
         </div>
 
-        <!-- Правая колонка - таблицы -->
         <div class="col-md-8">
-            <!-- Популярные товары (VIEW) -->
             <div class="card mb-4">
                 <div class="card-header bg-warning text-dark">
                     <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Популярные товары</h5>
@@ -314,7 +281,6 @@
                 </div>
             </div>
 
-            <!-- Управление товарами -->
             <div class="card">
                 <div class="card-header bg-info text-white">
                     <h5 class="mb-0"><i class="fas fa-list me-2"></i>Управление товарами</h5>
@@ -377,7 +343,6 @@
                                     </td>
                                 </tr>
 
-                                <!-- Modal для редактирования -->
                                 <div class="modal fade" id="editProductModal{{ product.id }}" tabindex="-1">
                                     <div class="modal-dialog modal-lg">
                                         <div class="modal-content">
@@ -439,7 +404,6 @@
                                                         </div>
                                                     </div>
                                                     
-                                                    <!-- Управление изображением -->
                                                     <div class="card">
                                                         <div class="card-header bg-info text-white">
                                                             <h6 class="mb-0"><i class="fas fa-image me-2"></i>Изображение товара</h6>
@@ -525,7 +489,6 @@
                 </div>
             </div>
 
-            <!-- Список категорий -->
             <div class="card mt-4">
                 <div class="card-header bg-warning text-dark">
                     <h5 class="mb-0"><i class="fas fa-tags me-2"></i>Управление категориями</h5>
@@ -574,7 +537,6 @@
                 </div>
             </div>
 
-            <!-- Список производителей -->
             <div class="card mt-4">
                 <div class="card-header bg-secondary text-white">
                     <h5 class="mb-0"><i class="fas fa-industry me-2"></i>Управление производителями</h5>
