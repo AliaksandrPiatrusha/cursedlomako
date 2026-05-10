@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <!-- Сайдбар с фильтрами -->
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Фильтры</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET">
+                    <div class="mb-3">
+                        <label class="form-label">Категория:</label>
+                        <select name="category_id" class="form-select" onchange="this.form.submit()">
+                            <option value="">Все категории</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}" 
+                                    {% if current_category == category.id %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Сортировка:</label>
+                        <select name="sort_by" class="form-select" onchange="this.form.submit()">
+                            <option value="name" {% if sort_by == 'name' %}selected{% endif %}>По названию</option>
+                            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Цена по возрастанию</option>
+                            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Цена по убыванию</option>
+                            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Сначала новые</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Поиск:</label>
+                        <div class="input-group">
+                            <input type="text" name="search" class="form-control" 
+                                   value="{{ search }}" placeholder="Название запчасти...">
+                            <button class="btn btn-outline-primary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Информация о магазине -->
+        <div class="card mt-3">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>О магазине</h6>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">
+                    <strong>БЕЛАЗ Запчасти</strong> - официальный поставщик оригинальных запчастей для карьерной техники.
+                </p>
+                <ul class="list-unstyled small">
+                    <li><i class="fas fa-check text-success me-1"></i> Гарантия качества</li>
+                    <li><i class="fas fa-check text-success me-1"></i> Быстрая доставка</li>
+                    <li><i class="fas fa-check text-success me-1"></i> Техническая поддержка</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-cogs me-2"></i>Каталог запчастей</h2>
+            <span class="badge bg-secondary">{{ products|length }} товаров</span>
+        </div>
+
+        {% if search %}
+        <div class="alert alert-info mb-4">
+            <i class="fas fa-search me-2"></i>Результаты поиска по запросу: "<strong>{{ search }}</strong>"
+            <a href="{{ url_for('index') }}" class="float-end btn btn-sm btn-outline-info">Показать все товары</a>
+        </div>
+        {% endif %}
+
+        <div class="row">
+            {% for product in products %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 product-card fade-in">
+                    <div class="position-relative overflow-hidden">
+                        {% if product.image_url %}
+                        <img src="{{ get_image_url(product.image_url) }}" 
+                             class="card-img-top product-image" 
+                             alt="{{ product.name }}"
+                             onerror="this.src='/static/images/placeholder.png'"
+                             style="height: 250px; object-fit: contain; background-color: #f8f9fa;">
+                        {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center product-image"
+                             style="height: 250px;">
+                            <i class="fas fa-cog fa-3x text-secondary"></i>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="position-absolute top-0 start-0 m-2">
+                            <span class="badge {% if product.stock > 10 %}bg-success{% elif product.stock > 0 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {% if product.stock > 10 %}
+                                    <i class="fas fa-check me-1"></i> В наличии
+                                {% elif product.stock > 0 %}
+                                    <i class="fas fa-exclamation me-1"></i> Мало
+                                {% else %}
+                                    <i class="fas fa-times me-1"></i> Нет
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted small mb-2">{{ product.description[:100] }}{% if product.description|length > 100 %}...{% endif %}</p>
+                        
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="h5 text-primary mb-0">{{ format_price(product.price) }} руб.</span>
+                                <small class="text-muted">Арт: {{ product.part_number }}</small>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('product_detail', product_id=product.id) }}" 
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>Подробнее
+                                </a>
+                                {% if current_user.is_authenticated and product.stock > 0 %}
+                                <a href="{{ url_for('add_to_cart', product_id=product.id) }}" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="fas fa-cart-plus me-1"></i>В корзину
+                                </a>
+                                {% elif not current_user.is_authenticated %}
+                                <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-sign-in-alt me-1"></i>Войдите для покупки
+                                </a>
+                                {% else %}
+                                <button class="btn btn-secondary btn-sm" disabled>
+                                    <i class="fas fa-times me-1"></i>Нет в наличии
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">Товары не найдены</h4>
+                    <p class="text-muted">Попробуйте изменить параметры поиска или выбрать другую категорию</p>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">Сбросить фильтры</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

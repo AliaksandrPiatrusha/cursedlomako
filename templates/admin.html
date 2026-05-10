@@ -1,0 +1,704 @@
+{% extends "base.html" %}
+
+{% block title %}Админ-панель - БЕЛАЗ Запчасти{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Главная</a></li>
+                    <li class="breadcrumb-item active">Админ-панель</li>
+                </ol>
+            </nav>
+            
+            <h1 class="mb-4"><i class="fas fa-cog me-2"></i>Админ-панель</h1>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-2">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ stats.total_products }}</h4>
+                            <p class="mb-0">Товаров</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-box fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ stats.total_categories }}</h4>
+                            <p class="mb-0">Категорий</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-tags fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ stats.total_users }}</h4>
+                            <p class="mb-0">Пользователей</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ stats.low_stock_products }}</h4>
+                            <p class="mb-0">Мало на складе</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ stats.total_manufacturers }}</h4>
+                            <p class="mb-0">Производителей</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-industry fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ stats.total_orders }}</h4>
+                            <p class="mb-0">Заказов</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-shopping-bag fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Быстрые ссылки -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-link me-2"></i>Быстрые ссылки</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('admin_all_orders') }}" class="btn btn-primary">
+                            <i class="fas fa-clipboard-list me-2"></i>Все заказы
+                        </a>
+                        <a href="{{ url_for('manage_users') }}" class="btn btn-info">
+                            <i class="fas fa-users-cog me-2"></i>Управление пользователями
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Левая колонка - формы добавления -->
+        <div class="col-md-4">
+            <!-- Добавление товара -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Добавить товар</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('add_product') }}" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label class="form-label">Название товара:</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Описание:</label>
+                            <textarea class="form-control" name="description" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Цена (руб.):</label>
+                                    <input type="number" step="0.01" class="form-control" name="price" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Себестоимость:</label>
+                                    <input type="number" step="0.01" class="form-control" name="cost_price">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Количество на складе:</label>
+                            <input type="number" class="form-control" name="stock" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Категория:</label>
+                            <select class="form-select" name="category_id" required>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Производитель:</label>
+                            <select class="form-select" name="manufacturer_id">
+                                <option value="">Выберите производителя</option>
+                                {% for manufacturer in manufacturers %}
+                                <option value="{{ manufacturer.id }}">{{ manufacturer.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Артикул:</label>
+                            <input type="text" class="form-control" name="part_number" required>
+                        </div>
+                        
+                        <!-- Загрузка изображения -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0"><i class="fas fa-image me-2"></i>Изображение товара</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Загрузить изображение:</label>
+                                    <input type="file" class="form-control" name="image" accept="image/*" id="imageUpload">
+                                    <div class="form-text">
+                                        Разрешены: JPG, PNG, GIF, WEBP. Максимальный размер: 16MB
+                                    </div>
+                                    <div class="mt-2">
+                                        <img id="imagePreview" src="" alt="Предпросмотр" 
+                                             class="img-thumbnail d-none" style="max-height: 200px;">
+                                    </div>
+                                </div>
+                                <div class="mb-0">
+                                    <label class="form-label">Или указать URL изображения:</label>
+                                    <input type="url" class="form-control" name="image_url" 
+                                           placeholder="https://example.com/image.jpg">
+                                    <div class="form-text">Оставьте пустым, если загружаете файл</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-plus me-1"></i>Добавить товар
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Добавление категории -->
+            <div class="card mt-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-tag me-2"></i>Добавить категорию</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('add_category') }}">
+                        <div class="mb-3">
+                            <label class="form-label">Название категории:</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Описание:</label>
+                            <textarea class="form-control" name="description" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Родительская категория:</label>
+                            <select class="form-select" name="parent_id">
+                                <option value="">Нет (основная категория)</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-plus me-1"></i>Добавить категорию
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Добавление производителя -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-industry me-2"></i>Добавить производителя</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('add_manufacturer') }}">
+                        <div class="mb-3">
+                            <label class="form-label">Название производителя:</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Описание:</label>
+                            <textarea class="form-control" name="description" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Страна:</label>
+                            <input type="text" class="form-control" name="country" required>
+                        </div>
+                        <button type="submit" class="btn btn-info w-100">
+                            <i class="fas fa-plus me-1"></i>Добавить производителя
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка - таблицы -->
+        <div class="col-md-8">
+            <!-- Популярные товары (VIEW) -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Популярные товары</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Товар</th>
+                                    <th>Продано</th>
+                                    <th>Заказов</th>
+                                    <th>Цена</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in popular_products %}
+                                <tr>
+                                    <td>{{ product.name }}</td>
+                                    <td><span class="badge bg-success">{{ product.total_sold }}</span></td>
+                                    <td>{{ product.order_count }}</td>
+                                    <td>{{ format_price(product.price) }} руб.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Управление товарами -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Управление товарами</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Изображение</th>
+                                    <th>Название</th>
+                                    <th>Цена</th>
+                                    <th>На складе</th>
+                                    <th>Категория</th>
+                                    <th>Производитель</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                {% if product.is_active %}
+                                <tr>
+                                    <td>{{ product.id }}</td>
+                                    <td>
+                                        {% if product.image_url %}
+                                        <img src="{{ get_image_url(product.image_url) }}" 
+                                             style="width: 50px; height: 50px; object-fit: cover;" 
+                                             class="rounded" alt="{{ product.name }}"
+                                             onerror="this.src='/static/images/placeholder.png'">
+                                        {% else %}
+                                        <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                                             style="width: 50px; height: 50px;">
+                                            <i class="fas fa-cog text-secondary"></i>
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ product.name }}</td>
+                                    <td>{{ format_price(product.price) }} руб.</td>
+                                    <td>
+                                        <span class="badge {% if product.stock > 10 %}bg-success{% elif product.stock > 0 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ product.stock }}
+                                        </span>
+                                    </td>
+                                    <td>{{ product.category.name }}</td>
+                                    <td>{{ product.manufacturer.name if product.manufacturer else '-' }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-outline-primary" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#editProductModal{{ product.id }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <a href="{{ url_for('delete_product', product_id=product.id) }}" 
+                                               class="btn btn-outline-danger"
+                                               onclick="return confirm('Деактивировать товар?')">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Modal для редактирования -->
+                                <div class="modal fade" id="editProductModal{{ product.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Редактировать товар</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <form method="POST" action="{{ url_for('edit_product', product_id=product.id) }}" enctype="multipart/form-data">
+                                                <div class="modal-body">
+                                                    <div class="row">
+                                                        <div class="col-md-6">
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Название:</label>
+                                                                <input type="text" class="form-control" name="name" value="{{ product.name }}" required>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Описание:</label>
+                                                                <textarea class="form-control" name="description" rows="3">{{ product.description }}</textarea>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Цена:</label>
+                                                                <input type="number" step="0.01" class="form-control" name="price" value="{{ product.price }}" required>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Себестоимость:</label>
+                                                                <input type="number" step="0.01" class="form-control" name="cost_price" value="{{ product.cost_price }}">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Количество:</label>
+                                                                <input type="number" class="form-control" name="stock" value="{{ product.stock }}" required>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Категория:</label>
+                                                                <select class="form-select" name="category_id" required>
+                                                                    {% for category in categories %}
+                                                                    <option value="{{ category.id }}" {% if category.id == product.category_id %}selected{% endif %}>
+                                                                        {{ category.name }}
+                                                                    </option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Производитель:</label>
+                                                                <select class="form-select" name="manufacturer_id">
+                                                                    <option value="">Выберите производителя</option>
+                                                                    {% for manufacturer in manufacturers %}
+                                                                    <option value="{{ manufacturer.id }}" {% if manufacturer.id == product.manufacturer_id %}selected{% endif %}>
+                                                                        {{ manufacturer.name }}
+                                                                    </option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Артикул:</label>
+                                                                <input type="text" class="form-control" name="part_number" value="{{ product.part_number }}" required>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <!-- Управление изображением -->
+                                                    <div class="card">
+                                                        <div class="card-header bg-info text-white">
+                                                            <h6 class="mb-0"><i class="fas fa-image me-2"></i>Изображение товара</h6>
+                                                        </div>
+                                                        <div class="card-body">
+                                                            {% if product.image_url %}
+                                                            <div class="row mb-3">
+                                                                <div class="col-md-6">
+                                                                    <div class="mb-3">
+                                                                        <label class="form-label">Текущее изображение:</label>
+                                                                        <div class="border rounded p-2 text-center">
+                                                                            <img src="{{ get_image_url(product.image_url) }}" 
+                                                                                 style="max-height: 150px; max-width: 100%;" 
+                                                                                 class="rounded" alt="Текущее изображение"
+                                                                                 onerror="this.src='/static/images/placeholder.png'">
+                                                                            <div class="mt-2">
+                                                                                <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                                                        onclick="deleteProductImage({{ product.id }})">
+                                                                                    <i class="fas fa-trash me-1"></i>Удалить изображение
+                                                                                </button>
+                                                                            </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <div class="mb-3">
+                                                                        <label class="form-label">Новое изображение:</label>
+                                                                        <input type="file" class="form-control" name="image" accept="image/*" 
+                                                                               id="editImageUpload{{ product.id }}">
+                                                                        <div class="form-text">Оставьте пустым, чтобы не изменять</div>
+                                                                        <div class="mt-2">
+                                                                            <img id="editImagePreview{{ product.id }}" src="" alt="Предпросмотр" 
+                                                                                 class="img-thumbnail d-none" style="max-height: 100px;">
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="mb-0">
+                                                                        <label class="form-label">Или новый URL:</label>
+                                                                        <input type="url" class="form-control" name="image_url" 
+                                                                               value="{{ product.image_url if product.image_url.startswith('http') else '' }}"
+                                                                               placeholder="https://example.com/image.jpg">
+                                                                        <div class="form-text">Оставьте пустым, если не хотите менять</div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            {% else %}
+                                                            <div class="row">
+                                                                <div class="col-md-6">
+                                                                    <div class="mb-3">
+                                                                        <label class="form-label">Загрузить изображение:</label>
+                                                                        <input type="file" class="form-control" name="image" accept="image/*" 
+                                                                               id="editImageUpload{{ product.id }}">
+                                                                        <div class="form-text">Разрешены: JPG, PNG, GIF, WEBP</div>
+                                                                        <div class="mt-2">
+                                                                            <img id="editImagePreview{{ product.id }}" src="" alt="Предпросмотр" 
+                                                                                 class="img-thumbnail d-none" style="max-height: 100px;">
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <div class="mb-0">
+                                                                        <label class="form-label">Или указать URL изображения:</label>
+                                                                        <input type="url" class="form-control" name="image_url" 
+                                                                               placeholder="https://example.com/image.jpg">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            {% endif %}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                                                    <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Список категорий -->
+            <div class="card mt-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-tags me-2"></i>Управление категориями</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Название</th>
+                                    <th>Описание</th>
+                                    <th>Родительская</th>
+                                    <th>Товаров</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for category in categories %}
+                                <tr>
+                                    <td>{{ category.id }}</td>
+                                    <td>{{ category.name }}</td>
+                                    <td>{{ category.description or '-' }}</td>
+                                    <td>{{ category.parent.name if category.parent else '-' }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ category.products|length }}</span>
+                                    </td>
+                                    <td>
+                                        {% if category.products|length == 0 %}
+                                        <a href="{{ url_for('delete_category', category_id=category.id) }}" 
+                                           class="btn btn-outline-danger btn-sm"
+                                           onclick="return confirm('Удалить категорию?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                        {% else %}
+                                        <button class="btn btn-outline-secondary btn-sm" disabled title="Нельзя удалить категорию с товарами">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Список производителей -->
+            <div class="card mt-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-industry me-2"></i>Управление производителями</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Название</th>
+                                    <th>Страна</th>
+                                    <th>Описание</th>
+                                    <th>Товаров</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for manufacturer in manufacturers %}
+                                <tr>
+                                    <td>{{ manufacturer.id }}</td>
+                                    <td>{{ manufacturer.name }}</td>
+                                    <td>{{ manufacturer.country or '-' }}</td>
+                                    <td>{{ manufacturer.description or '-' }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ manufacturer.products|length }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Предпросмотр изображения при загрузке
+document.getElementById('imageUpload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('imagePreview');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.classList.remove('d-none');
+        }
+        reader.readAsDataURL(file);
+    } else {
+        preview.src = '';
+        preview.classList.add('d-none');
+    }
+});
+
+// Функция для предпросмотра в модальных окнах
+function setupImagePreview(productId) {
+    const uploadInput = document.getElementById('editImageUpload' + productId);
+    const preview = document.getElementById('editImagePreview' + productId);
+    
+    if (uploadInput && preview) {
+        uploadInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                }
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = '';
+                preview.classList.add('d-none');
+            }
+        });
+    }
+}
+
+// Удаление изображения товара
+function deleteProductImage(productId) {
+    if (confirm('Удалить изображение товара?')) {
+        fetch('/admin/delete_product_image/' + productId, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Ошибка: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Произошла ошибка при удалении изображения');
+        });
+    }
+}
+
+// Инициализация предпросмотра для всех модальных окон при их открытии
+document.addEventListener('DOMContentLoaded', function() {
+    // Инициализация при открытии модального окна
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('show.bs.modal', function(event) {
+            // Находим ID продукта из ID кнопки, которая открыла модальное окно
+            const button = event.relatedTarget;
+            if (button && button.dataset.bsTarget) {
+                const modalId = button.dataset.bsTarget.replace('#editProductModal', '');
+                if (modalId) {
+                    // Ждем, пока модальное окно полностью откроется
+                    setTimeout(() => {
+                        setupImagePreview(modalId);
+                    }, 100);
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

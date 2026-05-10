@@ -1,0 +1,175 @@
+-- Таблица пользователей
+CREATE TABLE users (
+    user_id SERIAL PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    phone VARCHAR(20),
+    registration_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE,
+    is_admin BOOLEAN DEFAULT FALSE,
+    reset_token VARCHAR(255),
+    reset_token_expiry TIMESTAMP
+);
+
+-- Таблица категорий
+CREATE TABLE categories (
+    category_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    parent_category_id INTEGER REFERENCES categories(category_id)
+);
+
+-- Таблица товаров
+CREATE TABLE products (
+    product_id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    price DECIMAL(10,2) NOT NULL CHECK (price >= 0),
+    stock_quantity INTEGER NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
+    category_id INTEGER REFERENCES categories(category_id),
+    article_number VARCHAR(100) UNIQUE NOT NULL,
+    specifications JSONB,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+-- Таблица изображений товаров
+CREATE TABLE product_images (
+    image_id SERIAL PRIMARY KEY,
+    product_id INTEGER REFERENCES products(product_id) ON DELETE CASCADE,
+    image_url VARCHAR(500) NOT NULL,
+    is_main BOOLEAN DEFAULT FALSE,
+    upload_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Таблица отзывов
+CREATE TABLE reviews (
+    review_id SERIAL PRIMARY KEY,
+    product_id INTEGER REFERENCES products(product_id) ON DELETE CASCADE,
+    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    comment TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_approved BOOLEAN DEFAULT TRUE
+);
+
+-- Таблица городов и пунктов выдачи
+CREATE TABLE cities (
+    city_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    pickup_address TEXT NOT NULL
+);
+
+-- Таблица заказов
+CREATE TABLE orders (
+    order_id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(user_id),
+    order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    total_amount DECIMAL(10,2) NOT NULL CHECK (total_amount >= 0),
+    status VARCHAR(50) DEFAULT 'обрабатывается' CHECK (
+        status IN ('обрабатывается', 'собирается', 'в пути', 'прибыл на ПВЗ', 'доставлен', 'отменен')
+    ),
+    city_id INTEGER REFERENCES cities(city_id),
+    shipping_address TEXT
+);
+
+-- Таблица элементов заказа
+CREATE TABLE order_items (
+    order_item_id SERIAL PRIMARY KEY,
+    order_id INTEGER REFERENCES orders(order_id) ON DELETE CASCADE,
+    product_id INTEGER REFERENCES products(product_id),
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    unit_price DECIMAL(10,2) NOT NULL CHECK (unit_price >= 0)
+);
+
+-- Таблица избранных товаров
+CREATE TABLE wishlist (
+    wishlist_id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    product_id INTEGER REFERENCES products(product_id) ON DELETE CASCADE,
+    added_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, product_id)
+);
+
+CREATE TABLE cart (
+    cart_id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    product_id INTEGER REFERENCES products(product_id) ON DELETE CASCADE,
+    quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
+    added_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, product_id)
+);
+
+-- Заполнение категорий
+INSERT INTO categories (name, description) VALUES 
+('Электрика', 'Электрооборудование и компоненты для карьерной техники'),
+('Двигатель', 'Запчасти и компоненты двигателей'),
+('Трансмиссия', 'Компоненты трансмиссионной системы'),
+('Ходовая часть', 'Элементы ходовой части и подвески'),
+('Гидравлика', 'Гидравлические системы и компоненты'),
+('Тормозная система', 'Тормозные механизмы и компоненты'),
+('Кабина', 'Элементы кабины и системы комфорта'),
+('Фильтры', 'Фильтры различных систем');
+
+-- Заполнение городов
+INSERT INTO cities (name, pickup_address) VALUES 
+('Минск', 'ул. Тракторная, 15, склад №3'),
+('Гомель', 'пр. Космонавтов, 48, терминал Б'),
+('Могилев', 'ул. Челюскинцев, 12А, склад №1'),
+('Витебск', 'ш. Московское, 125, логистический центр'),
+('Гродно', 'ул. Белинского, 34, ПВЗ №2'),
+('Брест', 'ул. Красногвардейская, 67, склад запчастей');
+
+-- Заполнение товаров
+INSERT INTO products (name, description, price, stock_quantity, category_id, article_number, specifications) VALUES 
+('Аккумулятор 190A/ч', 'Тяговый аккумулятор для карьерного самосвала', 152000.00, 4, 1, 'ВЕЦ-ACC-190', '{"емкость": "190 А/ч", "напряжение": "12В", "тип": "тяговый", "габариты": "520x270x240 мм"}'),
+('Генератор 24V 150A', 'Генератор для карьерных самосвалов БЕЛАЗ', 285000.00, 2, 1, 'BEL-GEN-24V150', '{"напряжение": "24В", "ток": "150А", "мощность": "3.6 кВт"}'),
+('Стартер 7531', 'Стартер для двигателей ЯМЗ-240', 189000.00, 3, 2, 'STR-7531', '{"мощность": "8 кВт", "напряжение": "24В"}'),
+('Тормозные колодки', 'Тормозные колодки для передних колес', 45000.00, 12, 6, 'BRK-PAD-FRONT', '{"тип": "передние", "материал": "керамико-металлический"}'),
+('Масляный фильтр', 'Фильтр масляный для двигателя', 12500.00, 25, 8, 'FLT-OIL-001', '{"тип": "масляный", "резьба": "М20х1.5"}'),
+('Топливный насос', 'Насос топливный высокого давления', 320000.00, 1, 2, 'FUEL-PUMP-HP', '{"давление": "2000 бар", "тип": "распределительный"}');
+
+-- Заполнение изображений товаров
+INSERT INTO product_images (product_id, image_url, is_main) VALUES 
+(1, '/static/images/battery_1.jpg', TRUE),
+(1, '/static/images/battery_2.jpg', FALSE),
+(2, '/static/images/generator_1.jpg', TRUE),
+(3, '/static/images/starter_1.jpg', TRUE),
+(4, '/static/images/brake_pads_1.jpg', TRUE),
+(5, '/static/images/oil_filter_1.jpg', TRUE),
+(6, '/static/images/fuel_pump_1.jpg', TRUE);
+
+-- Создание администратора (пароль: admin123)
+INSERT INTO users (email, password_hash, first_name, last_name, is_admin) VALUES 
+('admin@belaz.by', 'scrypt:32768:8:1$vjV8a6B3J2t4r7x1$8f9c4b2a1e5d8f7c6a9b3e2d1c8f7a6b5e4d3c2b1a9f8e7d6c5b4a3e2d1c8f7', 'Администратор', 'Системы', TRUE);
+
+CREATE VIEW product_ratings AS
+SELECT 
+    p.product_id,
+    p.name,
+    p.price,
+    p.stock_quantity,
+    c.name as category_name,
+    COALESCE(AVG(r.rating), 0) as average_rating,
+    COUNT(r.review_id) as review_count
+FROM products p
+LEFT JOIN categories c ON p.category_id = c.category_id
+LEFT JOIN reviews r ON p.product_id = r.product_id AND r.is_approved = TRUE
+WHERE p.is_active = TRUE
+GROUP BY p.product_id, p.name, p.price, p.stock_quantity, c.name;
+
+CREATE VIEW order_details AS
+SELECT 
+    o.order_id,
+    o.order_date,
+    o.total_amount,
+    o.status,
+    c.name as city_name,
+    c.pickup_address,
+    u.first_name || ' ' || u.last_name as customer_name,
+    u.email as customer_email
+FROM orders o
+JOIN cities c ON o.city_id = c.city_id
+JOIN users u ON o.user_id = u.user_id;

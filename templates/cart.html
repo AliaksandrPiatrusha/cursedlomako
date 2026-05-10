@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}Корзина - БЕЛАЗ Запчасти{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Главная</a></li>
+                    <li class="breadcrumb-item active">Корзина</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-shopping-cart me-2"></i>Моя корзина</h1>
+                {% if cart_items %}
+                <span class="badge bg-primary fs-6">{{ cart_items|length }} товар(ов)</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if cart_items %}
+    <div class="row">
+        <!-- Список товаров -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Товары в корзине</h5>
+                </div>
+                <div class="card-body">
+                    {% for item in cart_items %}
+                    <div class="cart-item p-3 border-bottom">
+                        <div class="row align-items-center">
+                            <!-- Изображение товара -->
+                            <div class="col-md-2 col-3">
+                                {% if item.product.image_url %}
+                                <img src="{{ get_image_url(item.product.image_url) }}" 
+                                     class="img-fluid rounded" 
+                                     alt="{{ item.product.name }}"
+                                     onerror="this.src='/static/images/placeholder.png'"
+                                     style="height: 80px; object-fit: contain;">
+                                {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                                     style="height: 80px; width: 80px;">
+                                    <i class="fas fa-cog text-secondary"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Информация о товаре -->
+                            <div class="col-md-4 col-9">
+                                <h6 class="mb-1">{{ item.product.name }}</h6>
+                                <p class="text-muted small mb-1">Артикул: {{ item.product.part_number }}</p>
+                                <p class="text-muted small mb-0">Цена: {{ format_price(item.product.price) }} руб.</p>
+                                <p class="text-muted small mb-0">В наличии: {{ item.product.stock }} шт.</p>
+                            </div>
+                            
+                            <!-- Количество -->
+                            <div class="col-md-3 col-6">
+                                <div class="d-flex align-items-center">
+                                    <button class="btn btn-outline-secondary btn-sm quantity-btn" 
+                                            data-item-id="{{ item.id }}" 
+                                            data-action="decrease"
+                                            data-max-stock="{{ item.product.stock }}">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <span class="mx-2 quantity-display" id="quantity-{{ item.id }}">
+                                        {{ item.quantity }}
+                                    </span>
+                                    <button class="btn btn-outline-secondary btn-sm quantity-btn" 
+                                            data-item-id="{{ item.id }}" 
+                                            data-action="increase"
+                                            data-max-stock="{{ item.product.stock }}"
+                                            {% if item.quantity >= item.product.stock %}disabled{% endif %}>
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                {% if item.quantity >= item.product.stock %}
+                                <small class="text-danger d-block text-center mt-1">Максимум в наличии</small>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Общая стоимость и удаление -->
+                            <div class="col-md-3 col-6 text-end">
+                                <div class="mb-2">
+                                    <strong class="h6 text-success item-total" id="total-{{ item.id }}">
+                                        {{ format_price(item.product.price * item.quantity) }} руб.
+                                    </strong>
+                                </div>
+                                <a href="{{ url_for('remove_from_cart', cart_item_id=item.id) }}" 
+                                   class="btn btn-outline-danger btn-sm"
+                                   onclick="return confirm('Удалить товар из корзины?')">
+                                    <i class="fas fa-trash"></i> Удалить
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Действия с корзиной -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left me-2"></i>Продолжить покупки
+                            </a>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <a href="{{ url_for('clear_cart') }}" class="btn btn-outline-danger"
+                               onclick="return confirm('Очистить всю корзину?')">
+                                <i class="fas fa-broom me-2"></i>Очистить корзину
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Итоговая информация -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Итог заказа</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Товары ({{ cart_items|length }}):</span>
+                        <span>{{ format_price(total) }} руб.</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Доставка:</span>
+                        <span class="text-success">Бесплатно</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong class="fs-5">Итого:</strong>
+                        <strong class="fs-5 text-success">{{ format_price(total) }} руб.</strong>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('checkout') }}" class="btn btn-success btn-lg" id="checkout-btn">
+                            <i class="fas fa-clipboard-check me-2"></i>Оформить заказ
+                        </a>
+                        <small class="text-muted text-center mt-2">
+                            <i class="fas fa-info-circle me-1"></i>Оплата при получении товара
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Информация о доставке -->
+            <div class="card mt-3">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-shipping-fast me-2"></i>Информация о доставке</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled small">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Бесплатная доставка
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Доставка по всей Беларуси
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Срок доставки: 3-7 дней
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Самовывоз со склада в Минске
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Условия оплаты -->
+            <div class="card mt-3">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="fas fa-credit-card me-2"></i>Условия оплаты</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled small">
+                        <li class="mb-2">
+                            <i class="fas fa-money-bill-wave text-success me-2"></i>
+                            Оплата при получении
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-search text-success me-2"></i>
+                            Осмотр товара перед оплатой
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-cash-register text-success me-2"></i>
+                            Наличный и безналичный расчет
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-shield-alt text-success me-2"></i>
+                            Гарантия 12 месяцев
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Пустая корзина -->
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="card">
+                <div class="card-body py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+                        <h3 class="text-muted">Ваша корзина пуста</h3>
+                        <p class="text-muted">Добавьте товары из каталога, чтобы сделать заказ</p>
+                    </div>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-shopping-bag me-2"></i>Перейти в каталог
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Обработка изменения количества
+    document.querySelectorAll('.quantity-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const itemId = this.dataset.itemId;
+            const action = this.dataset.action;
+            const maxStock = parseInt(this.dataset.maxStock);
+            
+            let newQuantity = parseInt(document.getElementById('quantity-' + itemId).textContent);
+            if (action === 'increase') {
+                newQuantity += 1;
+            } else {
+                newQuantity -= 1;
+            }
+            
+            fetch('/update_cart_quantity/' + itemId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    quantity: newQuantity
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.removed) {
+                        // Товар удален, перезагружаем страницу
+                        location.reload();
+                    } else {
+                        // Обновляем отображение количества и суммы
+                        document.getElementById('quantity-' + itemId).textContent = data.quantity;
+                        // Перезагружаем страницу для обновления общей суммы
+                        setTimeout(() => {
+                            location.reload();
+                        }, 300);
+                    }
+                } else {
+                    alert(data.error || 'Произошла ошибка');
+                    location.reload();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Произошла ошибка при обновлении количества');
+                location.reload();
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
