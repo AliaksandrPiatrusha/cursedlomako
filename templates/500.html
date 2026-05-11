@@ -16,7 +16,10 @@ endblock %} {% block content %}
           </div>
 
           <div class="d-grid gap-2 col-md-6 mx-auto">
-            <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+            <a
+              href="{{ url_for('main.index') }}"
+              class="btn btn-primary btn-lg"
+            >
               <i class="fas fa-home me-2"></i>На главную
             </a>
             <a

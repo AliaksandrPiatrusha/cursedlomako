@@ -33,7 +33,6 @@ class User(UserMixin, db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-    # Связи
     cart_items = db.relationship('CartItem', backref='user', lazy=True, cascade='all, delete-orphan')
     orders = db.relationship('Order', backref='user', lazy=True)
     addresses = db.relationship('Address', backref='user', lazy=True, cascade='all, delete-orphan')
@@ -49,8 +48,8 @@ class Address(db.Model):
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    title = db.Column(db.String(50), nullable=False)  # Дом, Работа и т.д.
-    country = db.Column(db.String(50), nullable=False, default='Россия')
+    title = db.Column(db.String(50), nullable=False)
+    country = db.Column(db.String(50), nullable=False, default='Беларусь')
     city = db.Column(db.String(50), nullable=False)
     street = db.Column(db.String(100), nullable=False)
     building = db.Column(db.String(20), nullable=False)
@@ -75,7 +74,6 @@ class Category(db.Model):
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
-    # Самоссылающаяся связь для подкатегорий
     children = db.relationship('Category', backref=db.backref('parent', remote_side=[id]), lazy=True)
     products = db.relationship('Product', backref='category', lazy=True)
     
@@ -105,20 +103,19 @@ class Product(db.Model):
     description = db.Column(db.Text)
     short_description = db.Column(db.String(300))
     price = db.Column(db.Numeric(10, 2), nullable=False)
-    cost_price = db.Column(db.Numeric(10, 2))  # Себестоимость
+    cost_price = db.Column(db.Numeric(10, 2))
     stock = db.Column(db.Integer, nullable=False, default=0)
-    min_stock = db.Column(db.Integer, default=5)  # Минимальный запас
+    min_stock = db.Column(db.Integer, default=5)
     image_url = db.Column(db.String(300))
     category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=False)
     manufacturer_id = db.Column(db.Integer, db.ForeignKey('manufacturers.id'))
     part_number = db.Column(db.String(100), unique=True, nullable=False, index=True)
-    weight = db.Column(db.Numeric(8, 2))  # Вес в кг
-    dimensions = db.Column(db.String(50))  # Габариты
+    weight = db.Column(db.Numeric(8, 2))
+    dimensions = db.Column(db.String(50))
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-    # Связи
     cart_items = db.relationship('CartItem', backref='product', lazy=True, cascade='all, delete-orphan')
     order_items = db.relationship('OrderItem', backref='product', lazy=True)
     
@@ -159,7 +156,6 @@ class Order(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-    # Связи
     shipping_address = db.relationship('Address', foreign_keys=[shipping_address_id])
     billing_address = db.relationship('Address', foreign_keys=[billing_address_id])
     items = db.relationship('OrderItem', backref='order', lazy=True, cascade='all, delete-orphan')
@@ -193,7 +189,7 @@ class Notification(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     order_id = db.Column(db.Integer, db.ForeignKey('orders.id'), nullable=False)
-    notification_type = db.Column(db.String(50), nullable=False)  # cancel_request, status_change, order_cancelled
+    notification_type = db.Column(db.String(50), nullable=False)
     message = db.Column(db.Text, nullable=False)
     is_read = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

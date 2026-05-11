@@ -11,7 +11,7 @@ def allowed_file(filename):
            filename.rsplit('.', 1)[1].lower() in Config.ALLOWED_EXTENSIONS
 
 def save_uploaded_file(file):
-    """Сохраняет файл в папку, указанную в Config"""
+    """Сохраняет загруженный файл и возвращает путь для сохранения в БД"""
     if not file or file.filename == '':
         return None
     
@@ -21,7 +21,6 @@ def save_uploaded_file(file):
     filename = secure_filename(file.filename)
     unique_filename = f"{uuid.uuid4().hex[:10]}_{filename}"
     
-    # Создаем папку, если её нет
     os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
     
     file_path = os.path.join(Config.UPLOAD_FOLDER, unique_filename)

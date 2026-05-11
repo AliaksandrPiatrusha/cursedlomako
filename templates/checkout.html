@@ -6,10 +6,10 @@
       <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
           <li class="breadcrumb-item">
-            <a href="{{ url_for('index') }}">Главная</a>
+            <a href="{{ url_for('main.index') }}">Главная</a>
           </li>
           <li class="breadcrumb-item">
-            <a href="{{ url_for('cart') }}">Корзина</a>
+            <a href="{{ url_for('cart.cart') }}">Корзина</a>
           </li>
           <li class="breadcrumb-item active">Оформление заказа</li>
         </ol>
@@ -32,9 +32,11 @@
         <div class="card-body">
           <form
             method="POST"
-            action="{{ url_for('place_order') }}"
+            action="{{ url_for('cart.place_order') }}"
             id="orderForm"
           >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
             <div class="row">
               <div class="col-md-6 mb-3">
                 <label class="form-label">Имя:</label>
@@ -213,7 +215,10 @@
               >
                 <i class="fas fa-check-circle me-2"></i>Подтвердить заказ
               </button>
-              <a href="{{ url_for('cart') }}" class="btn btn-outline-secondary">
+              <a
+                href="{{ url_for('cart.cart') }}"
+                class="btn btn-outline-secondary"
+              >
                 <i class="fas fa-arrow-left me-2"></i>Вернуться в корзину
               </a>
             </div>

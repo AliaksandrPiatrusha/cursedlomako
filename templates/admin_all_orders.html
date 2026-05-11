@@ -8,8 +8,8 @@
         <div class="col-12">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Главная</a></li>
-                    <li class="breadcrumb-item"><a href="{{ url_for('admin') }}">Админ-панель</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Главная</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Админ-панель</a></li>
                     <li class="breadcrumb-item active">Все заказы</li>
                 </ol>
             </nav>
@@ -17,7 +17,7 @@
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h1><i class="fas fa-clipboard-list me-2"></i>Все заказы</h1>
                 <div>
-                    <a href="{{ url_for('admin') }}" class="btn btn-outline-primary">
+                    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-primary">
                         <i class="fas fa-arrow-left me-2"></i>Назад в админку
                     </a>
                 </div>
@@ -29,7 +29,7 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-body">
-                    <form method="GET" action="{{ url_for('admin_all_orders') }}" class="row g-3">
+                    <form method="GET" action="{{ url_for('admin.all_orders') }}" class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label">Статус заказа:</label>
                             <select name="status" class="form-select" onchange="this.form.submit()">
@@ -85,7 +85,7 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <a href="{{ url_for('admin_user_orders', user_id=order.user.id) }}" 
+                                        <a href="{{ url_for('admin.user_orders', user_id=order.user.id) }}" 
                                            class="text-decoration-none">
                                             {{ order.user.username }}
                                             <br><small class="text-muted">{{ order.user.email }}</small>
@@ -117,20 +117,18 @@
                                     </td>
                                     <td>
                                         <div class="btn-group btn-group-sm">
-                                            <a href="#" class="btn btn-outline-primary" 
-                                               data-bs-toggle="modal" 
-                                               data-bs-target="#orderDetails{{ order.id }}">
+                                            <button type="button" class="btn btn-outline-primary" 
+                                                    onclick="openDetailsModal({{ order.id }})">
                                                 <i class="fas fa-eye"></i>
-                                            </a>
+                                            </button>
+                                            
                                             {% if order.status.value in ['pending', 'processing'] %}
                                             <button type="button" class="btn btn-outline-warning" 
-                                                    data-bs-toggle="modal" 
-                                                    data-bs-target="#updateStatus{{ order.id }}">
+                                                    onclick="openStatusModal({{ order.id }}, '{{ order.order_number }}', '{{ order.status.value }}')">
                                                 <i class="fas fa-edit"></i>
                                             </button>
                                             <button type="button" class="btn btn-outline-danger" 
-                                                    data-bs-toggle="modal" 
-                                                    data-bs-target="#adminCancelOrder{{ order.id }}">
+                                                    onclick="openCancelModal({{ order.id }}, '{{ order.order_number }}', '{{ order.user.username }}')">
                                                 <i class="fas fa-times"></i>
                                             </button>
                                             {% endif %}
@@ -138,150 +136,76 @@
                                     </td>
                                 </tr>
 
-                                <div class="modal fade" id="orderDetails{{ order.id }}" tabindex="-1">
-                                    <div class="modal-dialog modal-lg">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title">Заказ №{{ order.order_number }}</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <div class="row mb-3">
-                                                    <div class="col-md-6">
-                                                        <h6>Информация о заказе:</h6>
-                                                        <p class="mb-1"><strong>Дата:</strong> {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
-                                                        <p class="mb-1"><strong>Статус:</strong> 
-                                                            {% if order.status.value == 'pending' %}
-                                                            <span class="badge bg-warning">Ожидает обработки</span>
-                                                            {% elif order.status.value == 'processing' %}
-                                                            <span class="badge bg-info">В обработке</span>
-                                                            {% elif order.status.value == 'shipped' %}
-                                                            <span class="badge bg-primary">Отправлен</span>
-                                                            {% elif order.status.value == 'delivered' %}
-                                                            <span class="badge bg-success">Доставлен</span>
-                                                            {% elif order.status.value == 'cancelled' %}
-                                                            <span class="badge bg-danger">Отменен</span>
-                                                            {% endif %}
-                                                        </p>
-                                                        {% if order.tracking_number %}
-                                                        <p class="mb-0"><strong>Трек-номер:</strong> {{ order.tracking_number }}</p>
-                                                        {% endif %}
-                                                    </div>
-                                                    <div class="col-md-6">
-                                                        <h6>Пользователь:</h6>
-                                                        <p class="mb-1"><strong>Имя:</strong> {{ order.user.first_name }} {{ order.user.last_name }}</p>
-                                                        <p class="mb-1"><strong>Email:</strong> {{ order.user.email }}</p>
-                                                        {% if order.user.phone %}
-                                                        <p class="mb-0"><strong>Телефон:</strong> {{ order.user.phone }}</p>
-                                                        {% endif %}
-                                                    </div>
-                                                </div>
-                                                
-                                                {% if order.shipping_address %}
-                                                <div class="row mb-3">
-                                                    <div class="col-12">
-                                                        <h6>Адрес доставки:</h6>
-                                                        <p class="mb-0">
-                                                            {{ order.shipping_address.city }}, 
-                                                            {{ order.shipping_address.street }}, 
-                                                            д. {{ order.shipping_address.building }}
-                                                            {% if order.shipping_address.apartment %}, кв. {{ order.shipping_address.apartment }}{% endif %}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                {% endif %}
-                                                
-                                                <hr>
-                                                
-                                                <h6>Состав заказа:</h6>
-                                                <div class="table-responsive">
-                                                    <table class="table table-sm">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>Товар</th>
-                                                                <th>Артикул</th>
-                                                                <th>Цена</th>
-                                                                <th>Кол-во</th>
-                                                                <th>Сумма</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            {% for item in order.items %}
-                                                            <tr>
-                                                                <td>{{ item.product.name }}</td>
-                                                                <td>{{ item.product.part_number }}</td>
-                                                                <td>{{ format_price(item.unit_price) }} руб.</td>
-                                                                <td>{{ item.quantity }} шт.</td>
-                                                                <td>{{ format_price(item.total_price) }} руб.</td>
-                                                            </tr>
-                                                            {% endfor %}
-                                                        </tbody>
-                                                        <tfoot>
-                                                            <tr>
-                                                                <td colspan="4" class="text-end"><strong>Итого:</strong></td>
-                                                                <td><strong class="text-success">{{ format_price(order.total_amount) }} руб.</strong></td>
-                                                            </tr>
-                                                        </tfoot>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
-                                            </div>
+                                <template id="details-template-{{ order.id }}">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <h6>Информация о заказе:</h6>
+                                            <p class="mb-1"><strong>Дата:</strong> {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+                                            <p class="mb-1"><strong>Статус:</strong> 
+                                                <span class="badge {% if order.status.value == 'pending' %}bg-warning{% elif order.status.value == 'processing' %}bg-info{% elif order.status.value == 'shipped' %}bg-primary{% elif order.status.value == 'delivered' %}bg-success{% else %}bg-danger{% endif %}">
+                                                    {{ order.status.value }}
+                                                </span>
+                                            </p>
+                                            {% if order.tracking_number %}
+                                            <p class="mb-0"><strong>Трек-номер:</strong> {{ order.tracking_number }}</p>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Пользователь:</h6>
+                                            <p class="mb-1"><strong>Имя:</strong> {{ order.user.first_name }} {{ order.user.last_name }}</p>
+                                            <p class="mb-1"><strong>Email:</strong> {{ order.user.email }}</p>
+                                            {% if order.user.phone %}
+                                            <p class="mb-0"><strong>Телефон:</strong> {{ order.user.phone }}</p>
+                                            {% endif %}
                                         </div>
                                     </div>
-                                </div>
-
-                                <div class="modal fade" id="updateStatus{{ order.id }}" tabindex="-1">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title">Изменить статус заказа №{{ order.order_number }}</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <div class="mb-3">
-                                                    <label class="form-label">Новый статус:</label>
-                                                    <select class="form-select" id="statusSelect{{ order.id }}">
-                                                        <option value="pending" {% if order.status.value == 'pending' %}selected{% endif %}>Ожидает обработки</option>
-                                                        <option value="processing" {% if order.status.value == 'processing' %}selected{% endif %}>В обработке</option>
-                                                        <option value="shipped" {% if order.status.value == 'shipped' %}selected{% endif %}>Отправлен</option>
-                                                        <option value="delivered" {% if order.status.value == 'delivered' %}selected{% endif %}>Доставлен</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                                                <button type="button" class="btn btn-primary" onclick="updateOrderStatus({{ order.id }})">Сохранить</button>
-                                            </div>
+                                    
+                                    {% if order.shipping_address %}
+                                    <div class="row mb-3">
+                                        <div class="col-12">
+                                            <h6>Адрес доставки:</h6>
+                                            <p class="mb-0">
+                                                {{ order.shipping_address.city }}, 
+                                                {{ order.shipping_address.street }}, 
+                                                д. {{ order.shipping_address.building }}
+                                                {% if order.shipping_address.apartment %}, кв. {{ order.shipping_address.apartment }}{% endif %}
+                                            </p>
                                         </div>
                                     </div>
-                                </div>
-
-                                <div class="modal fade" id="adminCancelOrder{{ order.id }}" tabindex="-1">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title">Отмена заказа №{{ order.order_number }}</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <p>Вы уверены, что хотите отменить заказ пользователя <strong>{{ order.user.username }}</strong>?</p>
-                                                <p class="text-danger"><strong>Внимание:</strong> Товары будут возвращены на склад!</p>
-                                                <div class="alert alert-warning">
-                                                    <i class="fas fa-exclamation-triangle me-2"></i>
-                                                    Пользователь получит уведомление об отмене заказа.
-                                                </div>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                                                <form method="POST" action="{{ url_for('admin_cancel_order_direct', order_id=order.id) }}">
-                                                    <button type="submit" class="btn btn-danger">Отменить заказ</button>
-                                                </form>
-                                            </div>
-                                        </div>
+                                    {% endif %}
+                                    <hr>
+                                    <h6>Состав заказа:</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Товар</th>
+                                                    <th>Артикул</th>
+                                                    <th>Цена</th>
+                                                    <th>Кол-во</th>
+                                                    <th>Сумма</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for item in order.items %}
+                                                <tr>
+                                                    <td>{{ item.product.name }}</td>
+                                                    <td>{{ item.product.part_number }}</td>
+                                                    <td>{{ format_price(item.unit_price) }} руб.</td>
+                                                    <td>{{ item.quantity }} шт.</td>
+                                                    <td>{{ format_price(item.total_price) }} руб.</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="4" class="text-end"><strong>Итого:</strong></td>
+                                                    <td><strong class="text-success">{{ format_price(order.total_amount) }} руб.</strong></td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
                                     </div>
-                                </div>
+                                </template>
                                 {% endfor %}
                             </tbody>
                         </table>
@@ -307,35 +231,134 @@
     {% endif %}
 </div>
 
+<div class="modal fade" id="orderDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailsModalTitle">Детали заказа</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailsModalBody">
+                </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="updateStatusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="statusModalTitle">Изменить статус заказа</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Новый статус:</label>
+                    <select class="form-select" id="globalStatusSelect">
+                        <option value="pending">Ожидает обработки</option>
+                        <option value="processing">В обработке</option>
+                        <option value="shipped">Отправлен</option>
+                        <option value="delivered">Доставлен</option>
+                    </select>
+                    <input type="hidden" id="statusOrderId">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="submitOrderStatus()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="adminCancelOrderModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelModalTitle">Отмена заказа</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите отменить заказ пользователя <strong id="cancelModalUser"></strong>?</p>
+                <p class="text-danger"><strong>Внимание:</strong> Товары будут возвращены на склад!</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Пользователь получит уведомление об отмене заказа.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form id="cancelOrderForm" method="POST" action="">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button type="submit" class="btn btn-danger">Отменить заказ</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% block scripts %}
 <script>
-function updateOrderStatus(orderId) {
-    const statusSelect = document.getElementById('statusSelect' + orderId);
-    const newStatus = statusSelect.value;
-    
-    fetch('/admin/update_order_status/' + orderId, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            status: newStatus
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert(data.message);
-            location.reload();
-        } else {
-            alert('Ошибка: ' + data.error);
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('Произошла ошибка при обновлении статуса');
+    // Экземпляры модальных окон
+    let detailsModal, statusModal, cancelModal;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        detailsModal = new bootstrap.Modal(document.getElementById('orderDetailsModal'));
+        statusModal = new bootstrap.Modal(document.getElementById('updateStatusModal'));
+        cancelModal = new bootstrap.Modal(document.getElementById('adminCancelOrderModal'));
     });
-}
+
+    // Открытие деталей
+    function openDetailsModal(orderId) {
+        document.getElementById('detailsModalTitle').innerText = 'Детали заказа';
+        const template = document.getElementById('details-template-' + orderId);
+        document.getElementById('detailsModalBody').innerHTML = template.innerHTML;
+        detailsModal.show();
+    }
+
+    // Открытие изменения статуса
+    function openStatusModal(orderId, orderNumber, currentStatus) {
+        document.getElementById('statusModalTitle').innerText = 'Изменить статус заказа №' + orderNumber;
+        document.getElementById('globalStatusSelect').value = currentStatus;
+        document.getElementById('statusOrderId').value = orderId;
+        statusModal.show();
+    }
+
+    // Отправка нового статуса
+    function submitOrderStatus() {
+        const orderId = document.getElementById('statusOrderId').value;
+        const newStatus = document.getElementById('globalStatusSelect').value;
+        
+        fetch('/admin/update_order_status/' + orderId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Ошибка: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Произошла ошибка при обновлении статуса');
+        });
+    }
+
+    // Открытие отмены заказа
+    function openCancelModal(orderId, orderNumber, username) {
+        document.getElementById('cancelModalTitle').innerText = 'Отмена заказа №' + orderNumber;
+        document.getElementById('cancelModalUser').innerText = username;
+        // Динамически меняем URL формы
+        document.getElementById('cancelOrderForm').action = '/admin/cancel_order_direct/' + orderId;
+        cancelModal.show();
+    }
 </script>
 {% endblock %}
 {% endblock %}

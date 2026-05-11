@@ -6,13 +6,13 @@
       <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
           <li class="breadcrumb-item">
-            <a href="{{ url_for('index') }}">Главная</a>
+            <a href="{{ url_for('main.index') }}">Главная</a>
           </li>
           <li class="breadcrumb-item">
-            <a href="{{ url_for('admin') }}">Админ-панель</a>
+            <a href="{{ url_for('admin.dashboard') }}">Админ-панель</a>
           </li>
           <li class="breadcrumb-item">
-            <a href="{{ url_for('admin_all_orders') }}">Все заказы</a>
+            <a href="{{ url_for('admin.all_orders') }}">Все заказы</a>
           </li>
           <li class="breadcrumb-item active">Заказ {{ order.order_number }}</li>
         </ol>
@@ -25,7 +25,7 @@
         </h1>
         <div>
           <a
-            href="{{ url_for('admin_all_orders') }}"
+            href="{{ url_for('admin.all_orders') }}"
             class="btn btn-outline-primary"
           >
             <i class="fas fa-arrow-left me-2"></i>Назад

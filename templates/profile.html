@@ -42,7 +42,7 @@ block content %}
         <h3 class="text-primary">{{ get_cart_count() }}</h3>
         <p class="text-muted">товаров в корзине</p>
         <a
-          href="{{ url_for('cart') }}"
+          href="{{ url_for('cart.cart') }}"
           class="btn btn-outline-primary btn-sm w-100 mb-2"
         >
           Перейти в корзину
@@ -62,14 +62,14 @@ block content %}
         <p class="text-muted">всего заказов</p>
         {% if is_admin() %}
         <a
-          href="{{ url_for('admin_all_orders') }}"
+          href="{{ url_for('admin.all_orders') }}"
           class="btn btn-outline-success btn-sm w-100"
         >
           Посмотреть все заказы
         </a>
         {% else %}
         <a
-          href="{{ url_for('my_orders') }}"
+          href="{{ url_for('cart.my_orders') }}"
           class="btn btn-outline-success btn-sm w-100"
         >
           Посмотреть заказы
@@ -95,7 +95,10 @@ block content %}
                 <p class="small text-muted">
                   Добавление, редактирование и удаление товаров
                 </p>
-                <a href="{{ url_for('admin') }}" class="btn btn-warning btn-sm">
+                <a
+                  href="{{ url_for('admin.dashboard') }}"
+                  class="btn btn-warning btn-sm"
+                >
                   Перейти в админку
                 </a>
               </div>
@@ -110,7 +113,7 @@ block content %}
                   Просмотр и управление всеми заказами
                 </p>
                 <a
-                  href="{{ url_for('admin_all_orders') }}"
+                  href="{{ url_for('admin.all_orders') }}"
                   class="btn btn-info btn-sm"
                 >
                   К заказам
@@ -131,7 +134,10 @@ block content %}
                 <p class="small text-muted">
                   Добавление товаров в корзину и оформление заказов
                 </p>
-                <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm">
+                <a
+                  href="{{ url_for('main.index') }}"
+                  class="btn btn-primary btn-sm"
+                >
                   В каталог
                 </a>
               </div>
@@ -148,14 +154,14 @@ block content %}
                 </p>
                 {% if is_admin() %}
                 <a
-                  href="{{ url_for('admin_all_orders') }}"
+                  href="{{ url_for('admin.all_orders') }}"
                   class="btn btn-success btn-sm"
                 >
                   К заказам
                 </a>
                 {% else %}
                 <a
-                  href="{{ url_for('my_orders') }}"
+                  href="{{ url_for('cart.my_orders') }}"
                   class="btn btn-success btn-sm"
                 >
                   К заказам

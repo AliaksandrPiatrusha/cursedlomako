@@ -9,24 +9,60 @@ auth_bp = Blueprint('auth', __name__)
 def register():
     if current_user.is_authenticated:
         return redirect(url_for('main.index'))
+        
     if request.method == 'POST':
-        # ... твоя логика регистрации ...
-        # Важно: используй url_for('main.index') вместо url_for('index')
-        pass
+        username = request.form.get('username')
+        email = request.form.get('email')
+        password = request.form.get('password')
+        confirm_password = request.form.get('confirm_password')
+
+        if password != confirm_password:
+            flash('Пароли не совпадают.', 'danger')
+            return redirect(url_for('auth.register'))
+
+        if User.query.filter((User.username == username) | (User.email == email)).first():
+            flash('Логин или Email уже заняты.', 'danger')
+            return redirect(url_for('auth.register'))
+
+        new_user = User(
+            username=username,
+            email=email,
+            password=generate_password_hash(password),
+            first_name=request.form.get('first_name', 'Имя'),
+            last_name=request.form.get('last_name', 'Фамилия'),
+            role=UserRole.CUSTOMER
+        )
+        
+        try:
+            db.session.add(new_user)
+            db.session.commit()
+            flash('Регистрация успешна! Теперь вы можете войти.', 'success')
+            return redirect(url_for('auth.login'))
+        except Exception as e:
+            db.session.rollback()
+            flash('Произошла ошибка при регистрации. Попробуйте еще раз.', 'danger')
+            return redirect(url_for('auth.register'))
+
     return render_template('register.html')
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
     if current_user.is_authenticated:
         return redirect(url_for('main.index'))
+        
     if request.method == 'POST':
-        username = request.form['username']
-        password = request.form['password']
+        username = request.form.get('username')
+        password = request.form.get('password')
+        remember = True if request.form.get('remember') else False
+        
         user = User.query.filter_by(username=username).first()
+        
         if user and check_password_hash(user.password, password):
-            login_user(user, remember=True)
+            login_user(user, remember=remember)
             return redirect(url_for('main.index'))
+            
         flash('Неверный логин или пароль', 'danger')
+        
     return render_template('login.html')
 
 @auth_bp.route('/logout')

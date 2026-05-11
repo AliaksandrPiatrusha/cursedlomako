@@ -7,7 +7,9 @@ block content %}
         <h4 class="mb-0"><i class="fas fa-user-plus me-2"></i>Регистрация</h4>
       </div>
       <div class="card-body">
-        <form method="POST" action="{{ url_for('register') }}">
+        <form method="POST" action="{{ url_for('auth.register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
           <div class="mb-3">
             <label for="username" class="form-label">Имя пользователя:</label>
             <div class="input-group">
@@ -86,7 +88,7 @@ block content %}
         <div class="mt-3 text-center">
           <p>
             Уже есть аккаунт?
-            <a href="{{ url_for('login') }}" class="text-decoration-none"
+            <a href="{{ url_for('auth.login') }}" class="text-decoration-none"
               >Войдите здесь</a
             >
           </p>

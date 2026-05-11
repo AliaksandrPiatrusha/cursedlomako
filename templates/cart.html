@@ -6,7 +6,7 @@ block content %}
       <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
           <li class="breadcrumb-item">
-            <a href="{{ url_for('index') }}">Главная</a>
+            <a href="{{ url_for('main.index') }}">Главная</a>
           </li>
           <li class="breadcrumb-item active">Корзина</li>
         </ol>
@@ -123,7 +123,7 @@ block content %}
                   </strong>
                 </div>
                 <a
-                  href="{{ url_for('remove_from_cart', cart_item_id=item.id) }}"
+                  href="{{ url_for('cart.remove_from_cart', cart_item_id=item.id) }}"
                   class="btn btn-outline-danger btn-sm"
                   onclick="return confirm('Удалить товар из корзины?');"
                 >
@@ -140,13 +140,16 @@ block content %}
         <div class="card-body">
           <div class="row">
             <div class="col-md-6">
-              <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+              <a
+                href="{{ url_for('main.index') }}"
+                class="btn btn-outline-primary"
+              >
                 <i class="fas fa-arrow-left me-2"></i>Продолжить покупки
               </a>
             </div>
             <div class="col-md-6 text-end">
               <a
-                href="{{ url_for('clear_cart') }}"
+                href="{{ url_for('cart.clear_cart') }}"
                 class="btn btn-outline-danger"
                 onclick="return confirm('Очистить всю корзину?');"
               >
@@ -182,7 +185,7 @@ block content %}
 
           <div class="d-grid gap-2">
             <a
-              href="{{ url_for('checkout') }}"
+              href="{{ url_for('cart.checkout') }}"
               class="btn btn-success btn-lg"
               id="checkout-btn"
             >
@@ -208,7 +211,7 @@ block content %}
               Добавьте товары из каталога, чтобы сделать заказ
             </p>
           </div>
-          <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+          <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-lg">
             <i class="fas fa-shopping-bag me-2"></i>Перейти в каталог
           </a>
         </div>
@@ -234,7 +237,7 @@ block content %}
           newQuantity -= 1;
         }
 
-        fetch("/update_cart_quantity/" + itemId, {
+        fetch("/cart/update_cart_quantity/" + itemId, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ quantity: newQuantity }),
